@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cp262o6p0r0jb"]
+
+[ext_resource type="PackedScene" uid="uid://d4huuaqip7eei" path="res://Levels/test_level.tscn" id="1_6b8r6"]
+[ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="2_hphxb"]
+
+[node name="Node2D" type="Node2D" unique_id=290045827]
+y_sort_enabled = true
+
+[node name="TestLevel" parent="." unique_id=1867246762 instance=ExtResource("1_6b8r6")]
+
+[node name="PlayerCharacter" parent="." unique_id=1391920910 instance=ExtResource("2_hphxb")]
+position = Vector2(24, 218)
+scale = Vector2(4, 4)
+SPEED = 500
+
+[node name="RemoteTransform2D" type="RemoteTransform2D" parent="PlayerCharacter" unique_id=322734998]
+remote_path = NodePath("../../Camera2D")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1251164692]
+position = Vector2(24, 218)
+scale = Vector2(4, 4)
+limit_left = 0
+limit_top = 0
+limit_right = 1728
+limit_bottom = 1536
+rotation_smoothing_enabled = true
