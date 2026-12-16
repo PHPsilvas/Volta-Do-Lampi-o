@@ -165,8 +165,8 @@ Parry={
 
 2d_physics/layer_1="Inalterado"
 2d_physics/layer_2="HurtboxPlayer"
-2d_physics/layer_3="HitBoxPlayer"
-2d_physics/layer_4="HurtBox Enemy"
+2d_physics/layer_3="HurtBox Enemy"
+2d_physics/layer_4="TileMapObjects"
 
 [physics]
 

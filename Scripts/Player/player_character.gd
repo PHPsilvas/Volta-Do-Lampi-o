@@ -3,6 +3,9 @@ extends CharacterBody2D
 
 enum State { MOVE, ROLL, ATTACK, PARRY }
 
+@export var stats: Stats
+@export var hitbox_shape: Shape2D
+
 
 @export_range(0, 1000) var SPEED := 50
 
@@ -26,7 +29,6 @@ var parry_duration: float = 0.5
 var parry_timer: float = 0.0
 
 #hitbox
-signal hit 
 @onready var hitbox: Area2D = $Hitbox
 var hitbox_offSet: Vector2
 
@@ -41,7 +43,7 @@ var current_state: State = State.MOVE
 
 func _ready() -> void:
 	playback = animation_tree["parameters/playback"]
-	hitbox_offSet = hitbox.position
+	
 
 
 func _physics_process(_delta: float) -> void:
@@ -139,7 +141,13 @@ func Parry():
 	parry_timer = parry_duration
 	animation_tree["parameters/Parry/blend_position"] = parry_direction
 	
-	
+	#hitbox
+	var hitlog = HitLog.new()
+	for n in 3:
+		var hitbox = Hitbox.new(stats,0.5,hitbox_shape, hitlog)
+		hitbox.position.x = (n*10)-10
+		get_child(0).get_child(0).add_child(hitbox)
+
 
 func handle_parry_state(delta: float):
 	parry_timer -= delta
