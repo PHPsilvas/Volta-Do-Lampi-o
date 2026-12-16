@@ -3,5 +3,34 @@
 [ext_resource type="Script" uid="uid://dle6wr75jpdaa" path="res://addons/collision_presets/collision_preset.gd" id="1_5yekf"]
 [ext_resource type="Script" uid="uid://bka8g5my3r20w" path="res://addons/collision_presets/collision_presets_database.gd" id="2_2mjqt"]
 
+[sub_resource type="Resource" id="Resource_5yekf"]
+script = ExtResource("1_5yekf")
+name = "PlayerHurtbox"
+id = "8027165631264243467"
+layer = 2
+mask = 0
+
+[sub_resource type="Resource" id="Resource_2mjqt"]
+script = ExtResource("1_5yekf")
+name = "PlayerHitbox"
+id = "2284248304189692961"
+layer = 0
+mask = 4
+
+[sub_resource type="Resource" id="Resource_uiut4"]
+script = ExtResource("1_5yekf")
+name = "EnemyHitbox"
+id = "5723682142580855028"
+layer = 0
+mask = 2
+
+[sub_resource type="Resource" id="Resource_a7tld"]
+script = ExtResource("1_5yekf")
+name = "EnemyHurtbox"
+id = "2089165686178282933"
+layer = 4
+mask = 0
+
 [resource]
 script = ExtResource("2_2mjqt")
+presets = Array[ExtResource("1_5yekf")]([SubResource("Resource_5yekf"), SubResource("Resource_2mjqt"), SubResource("Resource_uiut4"), SubResource("Resource_a7tld")])

@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://bopb5br6csvrd"]
+
+[ext_resource type="Script" uid="uid://wj2wgcmk81rs" path="res://Scripts/EnemyTest/enemy.gd" id="1_xeo28"]
+[ext_resource type="Script" uid="uid://cmcltx3323rtb" path="res://Scripts/Components/Stats.gd" id="2_1exfc"]
+[ext_resource type="Texture2D" uid="uid://blji583lsw4px" path="res://icon.svg" id="2_kpr8r"]
+[ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="3_1exfc"]
+[ext_resource type="Script" uid="uid://ct14hq32jrsxv" path="res://Scripts/EnemyTest/Healthbar.gd" id="5_mo1ky"]
+
+[sub_resource type="Resource" id="Resource_5yekf"]
+resource_local_to_scene = true
+script = ExtResource("2_1exfc")
+faction = 1
+metadata/_custom_type_script = "uid://cmcltx3323rtb"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mo1ky"]
+size = Vector2(125, 129)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6bs3c"]
+size = Vector2(124, 128)
+
+[node name="Enemy" type="CharacterBody2D" unique_id=556550028]
+script = ExtResource("1_xeo28")
+stats = SubResource("Resource_5yekf")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1392514707]
+texture = ExtResource("2_kpr8r")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=44895509]
+shape = SubResource("RectangleShape2D_mo1ky")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=527875851]
+script = ExtResource("3_1exfc")
+metadata/_custom_type_script = "uid://1v7jh7a7102d"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1112195567]
+position = Vector2(1, -1)
+shape = SubResource("RectangleShape2D_6bs3c")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1662713569]
+offset_left = -66.0
+offset_top = -101.0
+offset_right = 68.0
+offset_bottom = -74.0
+show_percentage = false
+script = ExtResource("5_mo1ky")
