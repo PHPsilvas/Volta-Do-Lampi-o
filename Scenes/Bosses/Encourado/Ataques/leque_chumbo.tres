@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BossAttackPattern" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/boss_attack_pattern.gd" id="1_pat"]
+
+[resource]
+script = ExtResource("1_pat")
+nome = "Leque de Chumbo"
+quantidade_por_rajada = 5
+angulo_leque = 70.0
+rajadas = 1
+velocidade_projetil = 220.0
+peso = 1.0

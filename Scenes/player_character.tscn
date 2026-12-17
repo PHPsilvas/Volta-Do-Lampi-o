@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://01dvy3i6i0al" path="res://Assets/Player/SlashEffect/Sword_UpLeft.png" id="23_j5y83"]
 [ext_resource type="Texture2D" uid="uid://bq5xad41de7vw" path="res://Assets/Player/Slash/UpRight/Character_SlashUpRight.png" id="24_ck4qn"]
 [ext_resource type="Texture2D" uid="uid://bwf40tmhuieb3" path="res://Assets/Player/SlashEffect/Sword_UpRight.png" id="25_uchij"]
+[ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="26_hurtb"]
 
 [sub_resource type="Resource" id="Resource_wwwb7"]
 resource_local_to_scene = true
@@ -1661,6 +1662,14 @@ parameters/Running/blend_position = Vector2(-0.0016233921, 0.93607306)
 parameters/Running/observer = null
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1874024917]
+position = Vector2(1, -3)
+shape = SubResource("CapsuleShape2D_674be")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=880214731]
+script = ExtResource("26_hurtb")
+metadata/_custom_type_script = "uid://1v7jh7a7102d"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=880214732]
 position = Vector2(1, -3)
 shape = SubResource("CapsuleShape2D_674be")
 

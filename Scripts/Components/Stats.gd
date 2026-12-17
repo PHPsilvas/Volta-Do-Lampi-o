@@ -42,9 +42,14 @@ func _init() -> void:
 	setup_stats.call_deferred()
 	
 func setup_stats() -> void:
+	recalculate_stats()
 	vida = vida_maxima_atual
 	
 func recalculate_stats() -> void:
+	# Sempre parte dos valores base, para que os buffs não se acumulem a cada recálculo
+	vida_maxima_atual = base_vida_maxima
+	defesa_atual = base_defesa
+	ataque_atual = base_ataque
 	
 	var stat_multi: Dictionary = {}
 	var stat_add: Dictionary = {}
@@ -56,7 +61,7 @@ func recalculate_stats() -> void:
 					stat_add[stat_name] = 0.0
 				stat_add[stat_name] += buff.quant_buff
 			StatBuff.TipoBuff.MULT:
-				if not stat_add.has(stat_name):
+				if not stat_multi.has(stat_name):
 					stat_multi[stat_name] = 1.0
 				stat_multi[stat_name] += buff.quant_buff
 				if stat_multi[stat_name] < 0.0:
@@ -70,6 +75,9 @@ func recalculate_stats() -> void:
 	for stat_name in stat_add:
 		var cur_property_name: String = str(stat_name + "_atual")
 		set(cur_property_name, get(cur_property_name) + stat_add[stat_name])
+	
+	if vida > vida_maxima_atual:
+		vida = vida_maxima_atual
 	
 
 func add_buff(buff: StatBuff):
