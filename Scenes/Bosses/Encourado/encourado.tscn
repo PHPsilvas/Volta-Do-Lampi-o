@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/encourado.gd" id="1_boss"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/encourado_stats.tres" id="2_stats"]
+[ext_resource type="PackedScene" path="res://Scenes/Projectiles/bala_boss.tscn" id="3_bala"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/tiro_bacamarte.tres" id="4_tiro"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/leque_chumbo.tres" id="5_leque"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/rajada_encourado.tres" id="6_rajada"]
+[ext_resource type="Texture2D" uid="uid://blji583lsw4px" path="res://icon.svg" id="7_icon"]
+[ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="8_hurt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_corpo"]
+size = Vector2(72, 84)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(88, 96)
+
+[node name="Encourado" type="CharacterBody2D"]
+collision_mask = 9
+motion_mode = 1
+script = ExtResource("1_boss")
+stats = ExtResource("2_stats")
+cena_projetil = ExtResource("3_bala")
+padroes_ataque = Array[Resource]([ExtResource("4_tiro"), ExtResource("5_leque")])
+padroes_fase_2 = Array[Resource]([ExtResource("6_rajada")])
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Visual"]
+modulate = Color(0.55, 0.32, 0.2, 1)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("7_icon")
+
+[node name="Muzzle" type="Marker2D" parent="Visual"]
+position = Vector2(44, 6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_corpo")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+script = ExtResource("8_hurt")
+metadata/_custom_type_script = "uid://1v7jh7a7102d"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="Alerta" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -110.0
+offset_right = 20.0
+offset_bottom = -62.0
+theme_override_colors/font_color = Color(1, 0.2, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "!"
+horizontal_alignment = 1

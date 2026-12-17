@@ -24,6 +24,10 @@ CollisionPresetRuntime="*uid://u810pt6u5apa"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[dotnet]
+
+project/assembly_name="Disciplina Jogos"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/collision_presets/plugin.cfg")
