@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AtaqueInvestida" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/ataque_investida.gd" id="1_inv"]
+
+[resource]
+script = ExtResource("1_inv")
+nome = "Estouro da Boiada"
+peso = 1.5
+quantidade = 3
+velocidade = 1200.0
+duracao = 0.5
+tempo_preparo = 0.9
+fator_preparo_encadeado = 0.7
+pausa_entre = 0.35

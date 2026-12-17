@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/boitata.gd" id="1_boss"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Boitata/boitata_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Boitata/fogo_stats.tres" id="3_fogo"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Boitata/Investidas/investida.tres" id="4_inv1"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Boitata/Investidas/investida_dupla.tres" id="5_inv2"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Boitata/Investidas/estouro_da_boiada.tres" id="6_inv3"]
+[ext_resource type="PackedScene" path="res://Scenes/Hazards/rastro_fogo.tscn" id="7_rastro"]
+[ext_resource type="PackedScene" path="res://Scenes/Projectiles/bola_fogo.tscn" id="8_bola"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Boitata/Ataques/cuspe_serpentes.tres" id="9_cuspe"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Bosses/Boitata/boitata_frames.tres" id="10_corpo"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Bosses/Boitata/serpentes_frames.tres" id="11_serp"]
+[ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="12_hurt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_corpo"]
+size = Vector2(120, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(170, 110)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_investida"]
+radius = 70.0
+
+[node name="Boitata" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 9
+motion_mode = 1
+script = ExtResource("1_boss")
+nome_boss = "O Boitatá"
+stats = ExtResource("2_stats")
+invulneravel = true
+investidas = Array[Resource]([ExtResource("4_inv1"), ExtResource("5_inv2")])
+investidas_fase_2 = Array[Resource]([ExtResource("6_inv3")])
+forma_hitbox_investida = SubResource("CircleShape2D_investida")
+cena_rastro_fogo = ExtResource("7_rastro")
+stats_fogo = ExtResource("3_fogo")
+cena_bola_fogo = ExtResource("8_bola")
+cuspes = Array[Resource]([ExtResource("9_cuspe")])
+
+[node name="LinhaAviso" type="Line2D" parent="."]
+visible = false
+z_index = -1
+width = 44.0
+default_color = Color(1, 0.25, 0.1, 0.3)
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -84)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("10_corpo")
+animation = &"parado"
+autoplay = "parado"
+
+[node name="Serpentes" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -84)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("11_serp")
+animation = &"agitadas"
+autoplay = "agitadas"
+
+[node name="BocaSerpentes" type="Marker2D" parent="Visual"]
+position = Vector2(-4, -160)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(4, -14)
+shape = SubResource("RectangleShape2D_corpo")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+script = ExtResource("12_hurt")
+metadata/_custom_type_script = "uid://1v7jh7a7102d"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(12, -62)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="Alerta" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -230.0
+offset_right = 20.0
+offset_bottom = -182.0
+theme_override_colors/font_color = Color(1, 0.2, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "!"
+horizontal_alignment = 1

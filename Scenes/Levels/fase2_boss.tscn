@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Levels/arena_boss.gd" id="1_arena"]
+[ext_resource type="PackedScene" uid="uid://d4huuaqip7eei" path="res://Scenes/Levels/test_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://Scenes/Bosses/Boitata/boitata.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/boss_health_bar.tscn" id="5_bar"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
+size = Vector2(1856, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical"]
+size = Vector2(64, 1664)
+
+[node name="Fase2Boss" type="Node2D" node_paths=PackedStringArray("jogador", "boss", "camera")]
+y_sort_enabled = true
+script = ExtResource("1_arena")
+jogador = NodePath("PlayerCharacter")
+boss = NodePath("Boitata")
+camera = NodePath("Camera2D")
+
+[node name="TestLevel" parent="." instance=ExtResource("2_level")]
+
+[node name="Paredes" type="StaticBody2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Cima" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(864, -32)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="Baixo" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(864, 1568)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="Esquerda" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(-32, 768)
+shape = SubResource("RectangleShape2D_vertical")
+
+[node name="Direita" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1760, 768)
+shape = SubResource("RectangleShape2D_vertical")
+
+[node name="PlayerCharacter" parent="." instance=ExtResource("3_player")]
+position = Vector2(860, 1150)
+scale = Vector2(4, 4)
+SPEED = 500
+
+[node name="RemoteTransform2D" type="RemoteTransform2D" parent="PlayerCharacter"]
+remote_path = NodePath("../../Camera2D")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(860, 1150)
+limit_left = 0
+limit_top = 0
+limit_right = 1728
+limit_bottom = 1536
+
+[node name="Boitata" parent="." node_paths=PackedStringArray("alvo") instance=ExtResource("4_boss")]
+position = Vector2(860, 520)
+alvo = NodePath("../PlayerCharacter")
+
+[node name="BossHealthBar" parent="." node_paths=PackedStringArray("boss") instance=ExtResource("5_bar")]
+boss = NodePath("../Boitata")
+
+[node name="Mensagens" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Texto" type="Label" parent="Mensagens"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 64
+text = "INIMIGO ABATIDO"
+horizontal_alignment = 1
+vertical_alignment = 1
