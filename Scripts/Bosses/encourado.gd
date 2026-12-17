@@ -53,7 +53,7 @@ enum Estado { INATIVO, PERSEGUIR, TELEGRAFAR, ATACAR, RECUPERAR, MORTO }
 @export var max_projeteis_ativos: int = 5
 
 @onready var visual: Node2D = $Visual
-@onready var sprite: Sprite2D = $Visual/Sprite2D
+@onready var sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
 @onready var muzzle: Marker2D = $Visual/Muzzle
 @onready var alerta: Label = $Alerta
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -77,6 +77,8 @@ func _ready() -> void:
 	stats.vida_mudou.connect(_on_vida_mudou)
 	stats.vida_zerada.connect(_on_vida_zerada)
 	alerta.visible = false
+	sprite.animation_finished.connect(_on_animacao_terminou)
+	sprite.play(&"parado")
 	if alvo == null:
 		alvo = get_tree().get_first_node_in_group("jogador") as Node2D
 	_sortear_strafe()
@@ -111,6 +113,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 
 	move_and_slide()
+	_atualizar_animacao_movimento()
 
 
 ## Pode ser chamada pela fase (ex.: ao fechar a porta da arena).
@@ -135,14 +138,20 @@ func _mudar_estado(novo: Estado) -> void:
 		Estado.TELEGRAFAR:
 			ataque_atual = _escolher_ataque()
 			_iniciar_telegrafo()
+			sprite.speed_scale = 1.0
+			sprite.play(&"mirar")
 		Estado.ATACAR:
 			_parar_telegrafo()
 			_executar_ataque(ataque_atual)
 		Estado.RECUPERAR:
 			# Visual levemente "cansado" para indicar a janela de punição
 			visual.modulate = Color(0.75, 0.75, 0.9)
+			# Se ainda estiver no meio do tiro, baixa a arma quando ele terminar
+			if sprite.animation != &"atirar" or not sprite.is_playing():
+				sprite.play(&"baixar")
 		Estado.MORTO:
 			_parar_telegrafo()
+			sprite.pause()
 
 
 func _processar_perseguir(delta: float) -> void:
@@ -253,6 +262,10 @@ func _disparar_rajada(padrao: BossAttackPattern, direcao_base: Vector2) -> void:
 		if qtd > 1:
 			angulo = lerpf(-abertura / 2.0, abertura / 2.0, float(i) / float(qtd - 1))
 		_disparar(direcao_base.rotated(angulo), padrao.velocidade_projetil)
+	# Cada rajada reinicia a animação de tiro (clarão, recuo e fumaça)
+	sprite.speed_scale = 1.0
+	sprite.stop()
+	sprite.play(&"atirar")
 
 
 func _disparar(direcao: Vector2, velocidade: float) -> void:
@@ -277,6 +290,42 @@ func _direcao_para_alvo() -> Vector2:
 		return Vector2.DOWN
 	var dir := alvo.global_position - muzzle.global_position
 	return dir.normalized() if dir.length() > 0.001 else Vector2.DOWN
+
+
+#------------------------------------------------------------------
+#                      ANIMAÇÃO
+#-----------------------------------------------------------------
+
+## Parado/andar só valem fora dos ataques; os outros estados controlam a
+## animação ao entrar no estado e em _on_animacao_terminou.
+func _atualizar_animacao_movimento() -> void:
+	if estado != Estado.INATIVO and estado != Estado.PERSEGUIR:
+		return
+	var rapidez := velocity.length()
+	# Histerese: evita alternar andar/parado quando ele só muda de lado
+	var limite := 6.0 if sprite.animation == &"andar" else 20.0
+	if rapidez > limite:
+		_tocar(&"andar")
+		sprite.speed_scale = clampf(rapidez / velocidade_movimento, 0.5, 1.3)
+	else:
+		_tocar(&"parado")
+		sprite.speed_scale = 1.0
+
+
+func _tocar(anim: StringName) -> void:
+	if sprite.animation != anim or not sprite.is_playing():
+		sprite.play(anim)
+
+
+func _on_animacao_terminou() -> void:
+	match sprite.animation:
+		&"atirar":
+			if estado == Estado.RECUPERAR:
+				sprite.play(&"baixar")
+			# Entre rajadas, segura a pose de mira (último quadro)
+		&"baixar":
+			if estado == Estado.RECUPERAR:
+				sprite.play(&"parado")
 
 
 #------------------------------------------------------------------

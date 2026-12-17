@@ -6,14 +6,14 @@
 [ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/tiro_bacamarte.tres" id="4_tiro"]
 [ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/leque_chumbo.tres" id="5_leque"]
 [ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/rajada_encourado.tres" id="6_rajada"]
-[ext_resource type="Texture2D" uid="uid://blji583lsw4px" path="res://icon.svg" id="7_icon"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Bosses/Encourado/encourado_frames.tres" id="7_frames"]
 [ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="8_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_corpo"]
-size = Vector2(72, 84)
+size = Vector2(44, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(88, 96)
+size = Vector2(56, 136)
 
 [node name="Encourado" type="CharacterBody2D"]
 collision_mask = 9
@@ -26,15 +26,18 @@ padroes_fase_2 = Array[Resource]([ExtResource("6_rajada")])
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Sprite2D" type="Sprite2D" parent="Visual"]
-modulate = Color(0.55, 0.32, 0.2, 1)
-scale = Vector2(0.75, 0.75)
-texture = ExtResource("7_icon")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(8, -84)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("7_frames")
+animation = &"parado"
+autoplay = "parado"
 
 [node name="Muzzle" type="Marker2D" parent="Visual"]
-position = Vector2(44, 6)
+position = Vector2(84, -88)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_corpo")
 
 [node name="Hurtbox" type="Area2D" parent="."]
@@ -42,13 +45,14 @@ script = ExtResource("8_hurt")
 metadata/_custom_type_script = "uid://1v7jh7a7102d"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(4, -72)
 shape = SubResource("RectangleShape2D_hurt")
 
 [node name="Alerta" type="Label" parent="."]
 offset_left = -20.0
-offset_top = -110.0
+offset_top = -215.0
 offset_right = 20.0
-offset_bottom = -62.0
+offset_bottom = -167.0
 theme_override_colors/font_color = Color(1, 0.2, 0.15, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
