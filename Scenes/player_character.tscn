@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://6hdsuwjp7tsi"]
 
 [ext_resource type="Script" uid="uid://dqp1rfhxdxb5q" path="res://Scripts/Player/player_character.gd" id="1_oyy54"]
+[ext_resource type="PackedScene" uid="uid://bfripqoxrkoqw" path="res://Scenes/projetil/BulletPlayer.tscn" id="2_e05f7"]
 [ext_resource type="Texture2D" uid="uid://ci6r1k8h6ffx" path="res://Assets/Player/SlashEffect/Sword_DownLeft.png" id="2_i0ilm"]
 [ext_resource type="Texture2D" uid="uid://b0yy7dsfixsg3" path="res://Assets/Player/Idle/Down/Character_Down.png" id="2_oyy54"]
 [ext_resource type="Script" uid="uid://cmcltx3323rtb" path="res://Scripts/Components/Stats.gd" id="2_w6p7y"]
@@ -26,6 +27,7 @@
 [ext_resource type="Texture2D" uid="uid://01dvy3i6i0al" path="res://Assets/Player/SlashEffect/Sword_UpLeft.png" id="23_j5y83"]
 [ext_resource type="Texture2D" uid="uid://bq5xad41de7vw" path="res://Assets/Player/Slash/UpRight/Character_SlashUpRight.png" id="24_ck4qn"]
 [ext_resource type="Texture2D" uid="uid://bwf40tmhuieb3" path="res://Assets/Player/SlashEffect/Sword_UpRight.png" id="25_uchij"]
+[ext_resource type="Texture2D" uid="uid://dis1gecnrisai" path="res://Assets/Projectile/P1_Bullet_Pink.png" id="28_j5y83"]
 
 [sub_resource type="Resource" id="Resource_wwwb7"]
 resource_local_to_scene = true
@@ -427,7 +429,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [2]
+"values": [0]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -1628,9 +1630,10 @@ height = 10.0
 
 [node name="PlayerCharacter" type="CharacterBody2D" unique_id=1391920910 node_paths=PackedStringArray("animation_tree")]
 collision_layer = 0
-collision_mask = 9
+collision_mask = 8
 motion_mode = 1
 script = ExtResource("1_oyy54")
+bullet_scene = ExtResource("2_e05f7")
 stats = SubResource("Resource_wwwb7")
 hitbox_shape = SubResource("CircleShape2D_j5y83")
 animation_tree = NodePath("AnimationTree")
@@ -1665,7 +1668,7 @@ position = Vector2(1, -3)
 shape = SubResource("CapsuleShape2D_674be")
 
 [node name="Timer" type="Timer" parent="." unique_id=1173165629]
-wait_time = 0.5
+wait_time = 3.0
 one_shot = true
 
 [node name="sprites" type="Node2D" parent="." unique_id=314076381]
@@ -1680,4 +1683,40 @@ frame = 4
 position = Vector2(0, -8)
 texture = ExtResource("21_w6p7y")
 hframes = 5
-frame = 2
+
+[node name="Gun" type="Marker2D" parent="." unique_id=990334515]
+position = Vector2(1, -3)
+
+[node name="bullet_spawner" type="Marker2D" parent="Gun" unique_id=102297369]
+
+[node name="carregador" type="Node2D" parent="." unique_id=797214389]
+
+[node name="Bala1" type="Sprite2D" parent="carregador" unique_id=529383930]
+position = Vector2(-8.25, 3.125)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("28_j5y83")
+
+[node name="Bala2" type="Sprite2D" parent="carregador" unique_id=244528830]
+position = Vector2(-11.25, 0.125)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("28_j5y83")
+
+[node name="Bala3" type="Sprite2D" parent="carregador" unique_id=850451959]
+position = Vector2(-14.25, -2.875)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("28_j5y83")
+
+[node name="Bala6" type="Sprite2D" parent="carregador" unique_id=1875477006]
+position = Vector2(-14.25, -8.875)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("28_j5y83")
+
+[node name="Bala4" type="Sprite2D" parent="carregador" unique_id=157203395]
+position = Vector2(-11.25, -11.875)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("28_j5y83")
+
+[node name="Bala5" type="Sprite2D" parent="carregador" unique_id=1491608794]
+position = Vector2(-8.25, -14.875)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("28_j5y83")

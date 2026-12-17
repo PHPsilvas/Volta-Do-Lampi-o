@@ -18,5 +18,6 @@ func _ready() -> void:
 			CollisionPresetsAPI.set_node_preset(self, CollisionPresets.EnemyHurtbox)
 
 
-func dano_recebido(damage: int):
+func has_hit(damage: int):
 	owner_stats.vida -= damage
+	

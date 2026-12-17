@@ -28,3 +28,4 @@ rotation_smoothing_enabled = true
 
 [node name="Enemy" parent="." unique_id=556550028 instance=ExtResource("3_fygdm")]
 position = Vector2(1210, 904)
+scale = Vector2(0.5, 0.5)

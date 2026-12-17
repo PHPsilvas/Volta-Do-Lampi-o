@@ -3,9 +3,28 @@ extends CharacterBody2D
 
 enum State { MOVE, ROLL, ATTACK, PARRY }
 
+#Bullet
+@export var bullet_scene: PackedScene 
+@onready var weapon_pivot :Marker2D = $Gun
+@onready var muzzle: Marker2D = $Gun/bullet_spawner
+var can_shoot := true
+
+
 @export var stats: Stats
 @export var hitbox_shape: Shape2D
+var tween:Tween
 
+#carregador
+var bullet_tween: Tween
+@onready var carregador := $carregador
+var numero_Balas: int = 6
+var tempo_carregamento:int = 3
+
+
+
+#invencibilidade
+@export var duração_invencibilidade :int = 1
+@export var velocidade_piscada := 0.1
 
 @export_range(0, 1000) var SPEED := 50
 
@@ -30,7 +49,6 @@ var parry_timer: float = 0.0
 
 #hitbox
 @onready var hitbox: Area2D = $Hitbox
-var hitbox_offSet: Vector2
 
 #Animation
 var playback : AnimationNodeStateMachinePlayback
@@ -83,12 +101,15 @@ func get_player_input() -> void:
 	# Salva a última direção apontada para permitir rolar mesmo quando parado
 	if vector != Vector2.ZERO:
 		last_direction = vector
+		weapon_pivot.rotation = last_direction.angle()
 	if Input.is_action_just_pressed("Parry") and timer.is_stopped():
 		Parry()
 		return
 	if Input.is_action_just_pressed("roll"):
 		start_dash()
 		return # Impede que select_animation() cancele o Dash neste frame
+	if Input.is_action_just_pressed("Shoot") and can_shoot:
+		_shoot()
 	
 	select_animation()
 	update_animation_parameters()
@@ -120,7 +141,8 @@ func start_dash() -> void:
 func handle_dash_state(delta: float) -> void:
 	roll_timer -= delta
 	# Desaceleração progressiva ao longo do impulso
-	velocity = velocity.move_toward(dash_direction * (SPEED * 0.5), roll_speed * roll_friction * delta)
+	velocity = velocity.move_toward(
+		dash_direction * (SPEED * 0.5), roll_speed * roll_friction * delta)
 	
 	
 	# Quando a animação terminar e a AnimationTree voltar para Idle/Running
@@ -144,8 +166,9 @@ func Parry():
 	#hitbox
 	var hitlog = HitLog.new()
 	for n in 3:
-		var hitbox = Hitbox.new(stats,0.5,hitbox_shape, hitlog)
+		hitbox = Hitbox.new(stats,0.5,hitbox_shape, hitlog)
 		hitbox.position.x = (n*10)-10
+		hitbox.has_hit.connect(_has_hit)
 		get_child(0).get_child(0).add_child(hitbox)
 
 
@@ -158,3 +181,66 @@ func handle_parry_state(delta: float):
 		select_animation()
 		
 	pass
+
+func reset_tween() -> void:
+	if tween:
+		tween.kill()
+		
+	tween = create_tween()
+	
+func reset_bullettween() -> void:
+	if bullet_tween:
+		bullet_tween.kill()
+		
+	bullet_tween = create_tween()
+
+func _has_hit():
+	reset_tween()
+	var ciclos: int = max(1, int(duração_invencibilidade / (velocidade_piscada * 2.0)))
+	tween.set_loops(ciclos)
+	tween.tween_property(self, "modulate:a", 0.2, velocidade_piscada)
+	tween.tween_property(self, "modulate:a", 1, velocidade_piscada)
+	
+func _shoot():
+	can_shoot = false
+	
+	var bullet: Object = bullet_scene.instantiate()
+	bullet.global_position = muzzle.global_position
+	bullet.global_rotation = muzzle.global_rotation
+	
+	get_tree().current_scene.add_child(bullet)
+	
+	balaAtirada()
+
+func balaAtirada():
+	reset_bullettween()
+	bullet_tween.tween_property(
+		carregador.get_child(numero_Balas-1),"modulate", Color.BLACK, 0.5)
+	bullet_tween.tween_callback(func canShoot(): can_shoot = true)
+	numero_Balas -= 1
+	print(numero_Balas)
+	if numero_Balas == 0:
+		can_shoot = false
+		carregar()
+func carregar():
+	reset_bullettween()
+	for i in 6:
+		bullet_tween.tween_property(
+		carregador.get_child(i),"modulate", Color.WHITE, 0.5)
+	bullet_tween.tween_callback(
+		func canShoot(): 
+		can_shoot = true 
+		numero_Balas=6
+		)
+
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	

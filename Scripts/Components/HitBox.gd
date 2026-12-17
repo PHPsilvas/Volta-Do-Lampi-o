@@ -5,16 +5,20 @@ var hitbox_lifetime: float
 var shape: Shape2D
 var hit_log: HitLog
 
+signal has_hit
+
 func _init(_attacker_stats: Stats, _hitbox_lifetime: float, _shape:Shape2D, _hit_log: HitLog) -> void:
 	attacker_stats = _attacker_stats
 	hitbox_lifetime = _hitbox_lifetime
 	shape = _shape
 	hit_log = _hit_log
+	print(40)
 	
 	
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	
 	monitorable = false
 	area_entered.connect(_on_area_entered)
 	
@@ -32,16 +36,20 @@ func _ready() -> void:
 	
 	set_collision_layer_value(1, false)
 	set_collision_mask_value(1, false)
-	
+	print(60)
 	match attacker_stats.faction:
 		Stats.Factions.PLAYER:
 			CollisionPresetsAPI.set_node_preset(self, CollisionPresets.PlayerHitbox)
+			
 		Stats.Factions.BOSS:
 			CollisionPresetsAPI.set_node_preset(self, CollisionPresets.EnemyHitbox)
+			
 
 
 func _on_area_entered(area: Area2D):
-	if not area.has_method("dano_recebido"):
+	print(10)
+	has_hit.emit()
+	if not area.has_method("has_hit"):
 		return
 	
 	var hurtbox_owner = area.owner
@@ -50,4 +58,4 @@ func _on_area_entered(area: Area2D):
 			return
 		else:
 			hit_log.log_hit(hurtbox_owner)
-	area.dano_recebido(attacker_stats.ataque_atual)
+	area.has_hit(attacker_stats.ataque_atual)
