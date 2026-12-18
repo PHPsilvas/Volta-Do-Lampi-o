@@ -1,16 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Levels/arena_boss.gd" id="1_arena"]
-[ext_resource type="PackedScene" uid="uid://d4huuaqip7eei" path="res://Scenes/Levels/test_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://Scenes/Levels/Mapas/mapa_fase2.tscn" id="2_level"]
 [ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://Scenes/Bosses/Boitata/boitata.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/boss_health_bar.tscn" id="5_bar"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
-size = Vector2(1856, 64)
+[sub_resource type="Gradient" id="Gradient_lampiao"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical"]
-size = Vector2(64, 1664)
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lampiao"]
+gradient = SubResource("Gradient_lampiao")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Fase2Boss" type="Node2D" node_paths=PackedStringArray("jogador", "boss", "camera")]
 y_sort_enabled = true
@@ -18,28 +24,12 @@ script = ExtResource("1_arena")
 jogador = NodePath("PlayerCharacter")
 boss = NodePath("Boitata")
 camera = NodePath("Camera2D")
+titulo = "FASE 2"
+lugar = "O Brejo Queimado"
+lenda = "Botaram fogo no campo e fugiram. Mas a mata tem dono: o Boitatá, o fogo que corre, castiga quem queima o mato. Sobre o brejo, o fogo-fátuo já avisa que ele acordou."
+proxima_cena = "res://Scenes/Levels/tela_final.tscn"
 
-[node name="TestLevel" parent="." instance=ExtResource("2_level")]
-
-[node name="Paredes" type="StaticBody2D" parent="."]
-collision_layer = 8
-collision_mask = 0
-
-[node name="Cima" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(864, -32)
-shape = SubResource("RectangleShape2D_horizontal")
-
-[node name="Baixo" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(864, 1568)
-shape = SubResource("RectangleShape2D_horizontal")
-
-[node name="Esquerda" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(-32, 768)
-shape = SubResource("RectangleShape2D_vertical")
-
-[node name="Direita" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(1760, 768)
-shape = SubResource("RectangleShape2D_vertical")
+[node name="Mapa" parent="." instance=ExtResource("2_level")]
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("3_player")]
 position = Vector2(860, 1150)
@@ -48,6 +38,13 @@ SPEED = 500
 
 [node name="RemoteTransform2D" type="RemoteTransform2D" parent="PlayerCharacter"]
 remote_path = NodePath("../../Camera2D")
+
+[node name="LuzLampiao" type="PointLight2D" parent="PlayerCharacter"]
+position = Vector2(0, -4)
+color = Color(1, 0.86, 0.62, 1)
+energy = 0.75
+texture = SubResource("GradientTexture2D_lampiao")
+texture_scale = 1.6
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(860, 1150)

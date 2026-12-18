@@ -1,10 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Levels/arena_boss.gd" id="1_fase"]
-[ext_resource type="PackedScene" uid="uid://d4huuaqip7eei" path="res://Scenes/Levels/test_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://Scenes/Levels/Mapas/mapa_fase1.tscn" id="2_level"]
 [ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://Scenes/Bosses/Encourado/encourado.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/boss_health_bar.tscn" id="5_bar"]
+
+[sub_resource type="Gradient" id="Gradient_lampiao"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lampiao"]
+gradient = SubResource("Gradient_lampiao")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Fase1Boss" type="Node2D" node_paths=PackedStringArray("jogador", "boss", "camera")]
 y_sort_enabled = true
@@ -12,8 +24,12 @@ script = ExtResource("1_fase")
 jogador = NodePath("PlayerCharacter")
 boss = NodePath("Encourado")
 camera = NodePath("Camera2D")
+titulo = "FASE 1"
+lugar = "A Encruzilhada"
+lenda = "No sertão, quem morre de morte matada ganha uma cruz na beira da estrada. Dizem que, nas noites sem lua, uma alma encourada volta à encruzilhada para cobrar quem passa por ali."
+proxima_cena = "res://Scenes/Levels/fase2_boss.tscn"
 
-[node name="TestLevel" parent="." instance=ExtResource("2_level")]
+[node name="Mapa" parent="." instance=ExtResource("2_level")]
 
 [node name="PlayerCharacter" parent="." instance=ExtResource("3_player")]
 position = Vector2(860, 1150)
@@ -22,6 +38,13 @@ SPEED = 500
 
 [node name="RemoteTransform2D" type="RemoteTransform2D" parent="PlayerCharacter"]
 remote_path = NodePath("../../Camera2D")
+
+[node name="LuzLampiao" type="PointLight2D" parent="PlayerCharacter"]
+position = Vector2(0, -4)
+color = Color(1, 0.86, 0.62, 1)
+energy = 0.75
+texture = SubResource("GradientTexture2D_lampiao")
+texture_scale = 1.6
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(860, 1150)
@@ -33,6 +56,7 @@ limit_bottom = 1536
 [node name="Encourado" parent="." node_paths=PackedStringArray("alvo") instance=ExtResource("4_boss")]
 position = Vector2(860, 550)
 alvo = NodePath("../PlayerCharacter")
+nome_boss = "O Encourado"
 
 [node name="BossHealthBar" parent="." node_paths=PackedStringArray("boss") instance=ExtResource("5_bar")]
 boss = NodePath("../Encourado")

@@ -1,7 +1,8 @@
 extends Node2D
 ## Script genérico de arena de boss (usado pelas fases 1 e 2).
-## Reinicia a luta quando o jogador morre, mostra uma mensagem quando o boss
-## é derrotado e treme a câmera quando o boss pede (ex.: investida na parede).
+## Mostra o cartão de abertura da fase (título + lenda), reinicia a luta
+## quando o jogador morre, mostra uma mensagem quando o boss é derrotado,
+## passa para a próxima fase e treme a câmera quando o boss pede.
 
 signal fase_concluida
 
@@ -11,10 +12,35 @@ signal fase_concluida
 @export var camera: Camera2D
 @export var tempo_para_reiniciar: float = 2.0
 
+@export_group("Abertura")
+## Ex.: "FASE 1". Se vazio, a fase começa sem cartão de abertura.
+@export var titulo: String = ""
+## Nome do lugar, ex.: "A Encruzilhada".
+@export var lugar: String = ""
+## Um trecho curto da lenda do boss, mostrado na abertura.
+@export_multiline var lenda: String = ""
+## Quanto tempo o cartão fica na tela (qualquer tecla pula).
+@export var tempo_abertura: float = 4.0
+
+@export_group("Próxima fase")
+## Cena carregada depois que o boss é derrotado.
+@export_file("*.tscn") var proxima_cena: String = ""
+## Espera depois do "INIMIGO ABATIDO" antes de trocar de fase.
+@export var tempo_ate_proxima: float = 3.0
+
+const FONTE := preload("res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.ttf")
+
+## Guarda a última fase que já mostrou a abertura, para não repetir o
+## cartão inteiro quando a fase reinicia depois de o jogador morrer.
+static var _abertura_vista: String = ""
+
 @onready var mensagem: Label = $Mensagens/Texto
 
 var _terminou: bool = false
 var _tween_tremor: Tween
+var _cortina: ColorRect
+var _cartao: VBoxContainer
+var _pular_abertura: bool = false
 
 
 func _ready() -> void:
@@ -24,6 +50,8 @@ func _ready() -> void:
 	if boss:
 		boss.boss_derrotado.connect(_on_boss_derrotado)
 		boss.pediu_tremor.connect(tremer_camera)
+	_criar_cortina()
+	_abrir_fase()
 
 
 func tremer_camera(intensidade: float) -> void:
@@ -37,6 +65,112 @@ func tremer_camera(intensidade: float) -> void:
 		_tween_tremor.tween_property(camera, "offset", Vector2(randf_range(-forca, forca), randf_range(-forca, forca)), 0.04)
 	_tween_tremor.tween_property(camera, "offset", Vector2.ZERO, 0.05)
 
+
+#------------------------------------------------------------------
+#                      ABERTURA E TRANSIÇÕES
+#------------------------------------------------------------------
+
+func _abrir_fase() -> void:
+	_congelar(true)
+	var primeira_vez := titulo != "" and _abertura_vista != scene_file_path
+	if primeira_vez:
+		_abertura_vista = scene_file_path
+		_cartao.visible = true
+		_cartao.modulate.a = 0.0
+		var entrar := create_tween()
+		entrar.tween_interval(0.3)
+		entrar.tween_property(_cartao, "modulate:a", 1.0, 0.8)
+		await entrar.finished
+		var t := 0.0
+		while t < tempo_abertura and not _pular_abertura:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		var sair := create_tween()
+		sair.tween_property(_cartao, "modulate:a", 0.0, 0.4)
+		await sair.finished
+	_cartao.visible = false
+	var clarear := create_tween()
+	clarear.tween_property(_cortina, "color:a", 0.0, 0.7 if primeira_vez else 0.4)
+	await clarear.finished
+	_cortina.visible = false
+	_congelar(false)
+
+
+func _input(event: InputEvent) -> void:
+	if _cartao and _cartao.visible and _cartao.modulate.a > 0.5:
+		if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+			if event.is_pressed():
+				_pular_abertura = true
+
+
+func _ir_para_proxima_fase() -> void:
+	if proxima_cena == "":
+		return
+	await get_tree().create_timer(tempo_ate_proxima).timeout
+	_cortina.visible = true
+	var escurecer := create_tween()
+	escurecer.tween_property(_cortina, "color:a", 1.0, 1.0)
+	await escurecer.finished
+	get_tree().change_scene_to_file(proxima_cena)
+
+
+func _congelar(congelar: bool) -> void:
+	if jogador:
+		jogador.set_physics_process(not congelar)
+		if congelar:
+			jogador.velocity = Vector2.ZERO
+	if boss:
+		boss.set_physics_process(not congelar)
+
+
+func _criar_cortina() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 50
+	add_child(camada)
+
+	_cortina = ColorRect.new()
+	_cortina.color = Color(0.02, 0.01, 0.01, 1.0)
+	_cortina.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.add_child(_cortina)
+
+	_cartao = VBoxContainer.new()
+	_cartao.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cartao.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cartao.add_theme_constant_override("separation", 14)
+	_cartao.visible = false
+	camada.add_child(_cartao)
+
+	_rotulo(titulo, 30, Color(0.85, 0.65, 0.35))
+	_rotulo(lugar, 72, Color(0.96, 0.86, 0.62))
+	if boss:
+		_rotulo(boss.nome_boss.to_upper(), 36, Color(0.78, 0.16, 0.1))
+	var espaco := Control.new()
+	espaco.custom_minimum_size = Vector2(0, 18)
+	_cartao.add_child(espaco)
+	var texto := _rotulo(lenda, 26, Color(0.82, 0.78, 0.7))
+	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texto.custom_minimum_size = Vector2(900, 0)
+	texto.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_rotulo("pressione qualquer tecla", 18, Color(0.6, 0.55, 0.5, 0.8))
+
+
+func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", FONTE)
+	l.add_theme_font_size_override("font_size", tamanho)
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	_cartao.add_child(l)
+	return l
+
+
+#------------------------------------------------------------------
+#                      FIM DA LUTA
+#------------------------------------------------------------------
 
 func _on_jogador_morreu() -> void:
 	if _terminou:
@@ -55,6 +189,7 @@ func _on_boss_derrotado() -> void:
 	_terminou = true
 	_mostrar("INIMIGO ABATIDO", Color(0.95, 0.8, 0.4))
 	fase_concluida.emit()
+	_ir_para_proxima_fase()
 
 
 func _mostrar(texto: String, cor: Color) -> void:
