@@ -31,7 +31,7 @@ func _ready() -> void:
 		var forma := CircleShape2D.new()
 		forma.radius = raio
 		# Cada projétil tem o próprio HitLog: acerta no máximo uma vez
-		var hitbox := Hitbox.new(atirador_stats, 0.0, forma, HitLog.new())
+		var hitbox := Hitbox.new(atirador_stats, 0.0, forma, HitLog.new(), false)
 		add_child(hitbox)
 		hitbox.area_entered.connect(_on_hitbox_area_entered)
 

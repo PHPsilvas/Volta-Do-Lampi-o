@@ -18,10 +18,13 @@ func _ready() -> void:
 			CollisionPresetsAPI.set_node_preset(self, CollisionPresets.EnemyHurtbox)
 
 
-func dano_recebido(damage: int):
+func has_hit(damage: int,aparar: bool):
 	# Bosses podem ficar imunes (ex.: Boitatá blindado): o golpe é ignorado
 	if owner.get("invulneravel") == true:
 		if owner.has_method("dano_bloqueado"):
 			owner.dano_bloqueado(damage)
+		if owner.has_method("aparado") and aparar:
+			owner.aparado()
 		return
 	owner_stats.vida -= damage
+	

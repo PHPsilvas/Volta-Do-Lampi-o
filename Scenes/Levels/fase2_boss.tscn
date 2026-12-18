@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://Scenes/Bosses/Boitata/boitata.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/boss_health_bar.tscn" id="5_bar"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/player_health_bar.tscn" id="6_player_bar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(1856, 64)
@@ -62,6 +63,9 @@ alvo = NodePath("../PlayerCharacter")
 
 [node name="BossHealthBar" parent="." node_paths=PackedStringArray("boss") instance=ExtResource("5_bar")]
 boss = NodePath("../Boitata")
+
+[node name="PlayerHealthBar" parent="." node_paths=PackedStringArray("jogador") instance=ExtResource("6_player_bar")]
+jogador = NodePath("../PlayerCharacter")
 
 [node name="Mensagens" type="CanvasLayer" parent="."]
 layer = 20

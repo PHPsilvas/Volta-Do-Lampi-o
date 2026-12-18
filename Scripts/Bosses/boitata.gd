@@ -335,7 +335,7 @@ func _bateu_de_frente() -> bool:
 func _criar_hitbox() -> void:
 	_remover_hitbox()
 	# HitLog novo a cada investida: acerta o jogador no máximo uma vez
-	hitbox_investida = Hitbox.new(stats, 0.0, forma_hitbox_investida, HitLog.new())
+	hitbox_investida = Hitbox.new(stats, 0.0, forma_hitbox_investida, HitLog.new(), false)
 	hitbox_investida.position = centro_corpo
 	hitbox_investida.add_to_group(GRUPO_APARAVEL)
 	hitbox_investida.set_meta("origem", self)

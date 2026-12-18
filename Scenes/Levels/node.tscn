@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://d4huuaqip7eei" path="res://Scenes/Levels/test_level.tscn" id="1_6b8r6"]
 [ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="2_hphxb"]
-[ext_resource type="PackedScene" uid="uid://bopb5br6csvrd" path="res://Scenes/Enemy.tscn" id="3_fygdm"]
+[ext_resource type="PackedScene" path="res://Scenes/Bosses/Encourado/encourado.tscn" id="3_fygdm"]
 
 [node name="Node2D" type="Node2D" unique_id=290045827]
 y_sort_enabled = true
@@ -10,7 +10,7 @@ y_sort_enabled = true
 [node name="TestLevel" parent="." unique_id=1867246762 instance=ExtResource("1_6b8r6")]
 
 [node name="PlayerCharacter" parent="." unique_id=1391920910 instance=ExtResource("2_hphxb")]
-position = Vector2(23, 215)
+position = Vector2(99, 240)
 scale = Vector2(4, 4)
 SPEED = 500
 
@@ -18,7 +18,7 @@ SPEED = 500
 remote_path = NodePath("../../Camera2D")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1251164692]
-position = Vector2(23, 215)
+position = Vector2(99, 240)
 scale = Vector2(4, 4)
 limit_left = 0
 limit_top = 0
@@ -26,5 +26,5 @@ limit_right = 1728
 limit_bottom = 1536
 rotation_smoothing_enabled = true
 
-[node name="Enemy" parent="." unique_id=556550028 instance=ExtResource("3_fygdm")]
-position = Vector2(1210, 904)
+[node name="Encourado" parent="." unique_id=715960951 instance=ExtResource("3_fygdm")]
+position = Vector2(827, 1011)

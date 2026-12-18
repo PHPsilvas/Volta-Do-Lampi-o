@@ -1,26 +1,10 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cky4sdnouhvip"]
 
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Encourado/encourado_parado.png" id="1_parado"]
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Encourado/encourado_andar.png" id="2_andar"]
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Encourado/encourado_mirar.png" id="3_mirar"]
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Encourado/encourado_atirar.png" id="4_atirar"]
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Encourado/encourado_baixar.png" id="5_baixar"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_parado_0"]
-atlas = ExtResource("1_parado")
-region = Rect2(0, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_parado_1"]
-atlas = ExtResource("1_parado")
-region = Rect2(48, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_parado_2"]
-atlas = ExtResource("1_parado")
-region = Rect2(96, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_parado_3"]
-atlas = ExtResource("1_parado")
-region = Rect2(144, 0, 48, 48)
+[ext_resource type="Texture2D" uid="uid://bsvu6c4x6mj6c" path="res://Assets/Bosses/Encourado/encourado_parado.png" id="1_parado"]
+[ext_resource type="Texture2D" uid="uid://bhbq36at67o34" path="res://Assets/Bosses/Encourado/encourado_andar.png" id="2_andar"]
+[ext_resource type="Texture2D" uid="uid://mrniny70hvcd" path="res://Assets/Bosses/Encourado/encourado_mirar.png" id="3_mirar"]
+[ext_resource type="Texture2D" uid="uid://x5ie2hu6tndg" path="res://Assets/Bosses/Encourado/encourado_atirar.png" id="4_atirar"]
+[ext_resource type="Texture2D" uid="uid://bi8coivkfbywm" path="res://Assets/Bosses/Encourado/encourado_baixar.png" id="5_baixar"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_andar_0"]
 atlas = ExtResource("2_andar")
@@ -46,14 +30,6 @@ region = Rect2(192, 0, 48, 48)
 atlas = ExtResource("2_andar")
 region = Rect2(240, 0, 48, 48)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mirar_0"]
-atlas = ExtResource("3_mirar")
-region = Rect2(0, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_mirar_1"]
-atlas = ExtResource("3_mirar")
-region = Rect2(48, 0, 48, 48)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_atirar_0"]
 atlas = ExtResource("4_atirar")
 region = Rect2(0, 0, 48, 48)
@@ -78,25 +54,32 @@ region = Rect2(0, 0, 48, 48)
 atlas = ExtResource("5_baixar")
 region = Rect2(48, 0, 48, 48)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_mirar_0"]
+atlas = ExtResource("3_mirar")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mirar_1"]
+atlas = ExtResource("3_mirar")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_0"]
+atlas = ExtResource("1_parado")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_1"]
+atlas = ExtResource("1_parado")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_3"]
+atlas = ExtResource("1_parado")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_2"]
+atlas = ExtResource("1_parado")
+region = Rect2(96, 0, 48, 48)
+
 [resource]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_parado_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_parado_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_parado_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_parado_3")
-}],
-"loop": true,
-"name": &"parado",
-"speed": 5.0
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_andar_0")
@@ -116,20 +99,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_andar_5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar",
 "speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_mirar_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_mirar_1")
-}],
-"loop": false,
-"name": &"mirar",
-"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -144,7 +116,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_atirar_3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"atirar",
 "speed": 14.0
 }, {
@@ -155,7 +127,35 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_baixar_1")
 }],
-"loop": false,
+"loop": 0,
 "name": &"baixar",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mirar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mirar_1")
+}],
+"loop": 0,
+"name": &"mirar",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_2")
+}],
+"loop": 1,
+"name": &"parado",
+"speed": 5.0
 }]

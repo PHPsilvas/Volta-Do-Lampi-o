@@ -1,12 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c8yqnb6m0cjh6"]
 
-[ext_resource type="Script" path="res://Scripts/Bosses/encourado.gd" id="1_boss"]
+[ext_resource type="Script" uid="uid://cgyhs0ta6kw3m" path="res://Scripts/Bosses/encourado.gd" id="1_boss"]
 [ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/encourado_stats.tres" id="2_stats"]
 [ext_resource type="PackedScene" path="res://Scenes/Projectiles/bala_boss.tscn" id="3_bala"]
+[ext_resource type="Script" uid="uid://blr3riab6qnuu" path="res://Scripts/Bosses/boss_attack_pattern.gd" id="4_lbq32"]
 [ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/tiro_bacamarte.tres" id="4_tiro"]
-[ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/leque_chumbo.tres" id="5_leque"]
+[ext_resource type="Resource" uid="uid://clxkcvu523l6j" path="res://Scenes/Bosses/Encourado/Ataques/leque_chumbo.tres" id="5_leque"]
 [ext_resource type="Resource" path="res://Scenes/Bosses/Encourado/Ataques/rajada_encourado.tres" id="6_rajada"]
-[ext_resource type="SpriteFrames" path="res://Scenes/Bosses/Encourado/encourado_frames.tres" id="7_frames"]
+[ext_resource type="SpriteFrames" uid="uid://cky4sdnouhvip" path="res://Scenes/Bosses/Encourado/encourado_frames.tres" id="7_frames"]
 [ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="8_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_corpo"]
@@ -15,40 +16,54 @@ size = Vector2(44, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
 size = Vector2(56, 136)
 
-[node name="Encourado" type="CharacterBody2D"]
+[node name="Encourado" type="CharacterBody2D" unique_id=14155862]
 collision_mask = 9
 motion_mode = 1
 script = ExtResource("1_boss")
+nome_boss = "Encourado"
 stats = ExtResource("2_stats")
+raio_ativacao = null
+velocidade_movimento = null
+aceleracao = null
+distancia_preferida = null
+distancia_minima = null
+tolerancia_distancia = null
+forca_strafe = null
+intervalo_troca_strafe = null
 cena_projetil = ExtResource("3_bala")
-padroes_ataque = Array[Resource]([ExtResource("4_tiro"), ExtResource("5_leque")])
-padroes_fase_2 = Array[Resource]([ExtResource("6_rajada")])
+padroes_ataque = Array[ExtResource("4_lbq32")]([ExtResource("4_tiro"), ExtResource("5_leque")])
+padroes_fase_2 = Array[ExtResource("4_lbq32")]([ExtResource("6_rajada")])
+limiar_fase_2 = null
+cooldown_ataque = null
+tempo_telegrafo = null
+tempo_vulneravel = null
+max_projeteis_ativos = null
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Visual" type="Node2D" parent="." unique_id=1926772000]
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual" unique_id=1618810532]
 position = Vector2(8, -84)
 scale = Vector2(4, 4)
 sprite_frames = ExtResource("7_frames")
 animation = &"parado"
 autoplay = "parado"
 
-[node name="Muzzle" type="Marker2D" parent="Visual"]
+[node name="Muzzle" type="Marker2D" parent="Visual" unique_id=2104089391]
 position = Vector2(84, -88)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1175170631]
 position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_corpo")
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=525091201]
 script = ExtResource("8_hurt")
 metadata/_custom_type_script = "uid://1v7jh7a7102d"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=395299841]
 position = Vector2(4, -72)
 shape = SubResource("RectangleShape2D_hurt")
 
-[node name="Alerta" type="Label" parent="."]
+[node name="Alerta" type="Label" parent="." unique_id=216300166]
 offset_left = -20.0
 offset_top = -215.0
 offset_right = 20.0
