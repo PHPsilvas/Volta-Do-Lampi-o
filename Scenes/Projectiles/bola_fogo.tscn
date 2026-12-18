@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Projectiles/projetil.gd" id="1_proj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_parede"]
+radius = 7.0
+
+[node name="BolaFogo" type="Area2D"]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("1_proj")
+tempo_de_vida = 5.0
+raio = 11.0
+cor = Color(1, 0.4, 0.06, 1)
+cor_borda = Color(0.5, 0.05, 0.02, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_parede")

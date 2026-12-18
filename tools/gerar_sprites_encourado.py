@@ -9,14 +9,16 @@ Uso (a partir da raiz do projeto):
 
 Saída em Assets/Bosses/Encourado/: uma tira horizontal por animação.
 """
-from pathlib import Path
 from PIL import Image, ImageDraw
 
+import pixel_art
+from pixel_art import RAIZ, OUT
+
 F = 48  # tamanho do quadro
-SAIDA = Path(__file__).resolve().parent.parent / "Assets" / "Bosses" / "Encourado"
+SAIDA = RAIZ / "Assets" / "Bosses" / "Encourado"
+FRAMES = RAIZ / "Scenes" / "Bosses" / "Encourado" / "encourado_frames.tres"
 
 # ---------------------------------------------------------------- paleta
-OUT = (0, 0, 0, 255)
 L0, L1, L2, L3 = (74, 42, 24, 255), (122, 74, 38, 255), (168, 108, 56, 255), (210, 156, 88, 255)  # couro
 S0, S1, S2 = (118, 128, 128, 255), (176, 184, 178, 255), (218, 224, 214, 255)  # pele pálida
 OLHO, BRILHO = (235, 30, 30, 255), (255, 150, 120, 255)
@@ -40,20 +42,8 @@ def rect(d, x0, y0, x1, y1, c):
 
 
 def contorno(img):
-    """Adiciona contorno preto de 1px em volta das partes opacas."""
-    src = img.load()
-    res = img.copy()
-    dst = res.load()
-    for y in range(F):
-        for x in range(F):
-            if src[x, y][3] != 0:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nx, ny = x + dx, y + dy
-                if 0 <= nx < F and 0 <= ny < F and src[nx, ny][3] > 0 and src[nx, ny] not in (FUMACA0, FUMACA1):
-                    dst[x, y] = OUT
-                    break
-    return res
+    """Contorno preto de 1px (a fumaça não ganha contorno)."""
+    return pixel_art.contorno(img, OUT, ignorar=(FUMACA0, FUMACA1))
 
 
 # ---------------------------------------------------------------- partes
@@ -217,13 +207,19 @@ def quadro(bob=0, aba=0, pernas=(0, 0, 0, 0), pose="quadril", recuo=0,
     return img
 
 
+# nome -> (fps, loop) de cada animação
+ANIMACOES = {
+    "parado": (5, True),
+    "andar": (10, True),
+    "mirar": (8, False),
+    "atirar": (14, False),
+    "baixar": (8, False),
+}
+_tiras = {}
+
+
 def tira(nome, quadros):
-    folha = Image.new("RGBA", (F * len(quadros), F), (0, 0, 0, 0))
-    for i, q in enumerate(quadros):
-        folha.paste(q, (i * F, 0))
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    folha.save(SAIDA / f"encourado_{nome}.png")
-    print(f"encourado_{nome}.png: {len(quadros)} quadros")
+    _tiras[nome] = (pixel_art.salvar_tira(SAIDA, f"encourado_{nome}.png", quadros), len(quadros))
 
 
 def main():
@@ -256,6 +252,11 @@ def main():
     tira("baixar", [
         quadro(pose="erguendo", aba=1),
         quadro(pose="quadril", aba=0),
+    ])
+    pixel_art.gerar_spriteframes(FRAMES, [
+        {"nome": n, "png": _tiras[n][0], "quadros": _tiras[n][1], "largura": F, "altura": F,
+         "fps": fps, "loop": loop}
+        for n, (fps, loop) in ANIMACOES.items()
     ])
 
 

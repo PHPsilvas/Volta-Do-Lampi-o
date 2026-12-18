@@ -1,16 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Levels/fase1_boss.gd" id="1_fase"]
+[ext_resource type="Script" path="res://Scripts/Levels/arena_boss.gd" id="1_fase"]
 [ext_resource type="PackedScene" uid="uid://d4huuaqip7eei" path="res://Scenes/Levels/test_level.tscn" id="2_level"]
 [ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://Scenes/Bosses/Encourado/encourado.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/boss_health_bar.tscn" id="5_bar"]
 
-[node name="Fase1Boss" type="Node2D" node_paths=PackedStringArray("jogador", "boss")]
+[node name="Fase1Boss" type="Node2D" node_paths=PackedStringArray("jogador", "boss", "camera")]
 y_sort_enabled = true
 script = ExtResource("1_fase")
 jogador = NodePath("PlayerCharacter")
 boss = NodePath("Encourado")
+camera = NodePath("Camera2D")
 
 [node name="TestLevel" parent="." instance=ExtResource("2_level")]
 

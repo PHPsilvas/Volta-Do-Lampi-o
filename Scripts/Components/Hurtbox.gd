@@ -19,4 +19,9 @@ func _ready() -> void:
 
 
 func dano_recebido(damage: int):
+	# Bosses podem ficar imunes (ex.: Boitatá blindado): o golpe é ignorado
+	if owner.get("invulneravel") == true:
+		if owner.has_method("dano_bloqueado"):
+			owner.dano_bloqueado(damage)
+		return
 	owner_stats.vida -= damage

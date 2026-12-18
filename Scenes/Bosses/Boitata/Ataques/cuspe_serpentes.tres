@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BossAttackPattern" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/boss_attack_pattern.gd" id="1_pat"]
+
+[resource]
+script = ExtResource("1_pat")
+nome = "Cuspe das Serpentes"
+quantidade_por_rajada = 3
+angulo_leque = 40.0
+rajadas = 1
+velocidade_projetil = 210.0

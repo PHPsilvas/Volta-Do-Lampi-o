@@ -1,16 +1,20 @@
 extends Node2D
-## Arena do primeiro boss. Reinicia a luta quando o jogador morre e mostra
-## uma mensagem quando o Encourado é derrotado.
+## Script genérico de arena de boss (usado pelas fases 1 e 2).
+## Reinicia a luta quando o jogador morre, mostra uma mensagem quando o boss
+## é derrotado e treme a câmera quando o boss pede (ex.: investida na parede).
 
 signal fase_concluida
 
 @export var jogador: Player
-@export var boss: Encourado
+@export var boss: Boss
+## Câmera a tremer. Opcional.
+@export var camera: Camera2D
 @export var tempo_para_reiniciar: float = 2.0
 
 @onready var mensagem: Label = $Mensagens/Texto
 
 var _terminou: bool = false
+var _tween_tremor: Tween
 
 
 func _ready() -> void:
@@ -19,6 +23,19 @@ func _ready() -> void:
 		jogador.stats.vida_zerada.connect(_on_jogador_morreu)
 	if boss:
 		boss.boss_derrotado.connect(_on_boss_derrotado)
+		boss.pediu_tremor.connect(tremer_camera)
+
+
+func tremer_camera(intensidade: float) -> void:
+	if camera == null:
+		return
+	if _tween_tremor:
+		_tween_tremor.kill()
+	_tween_tremor = create_tween()
+	for i in 6:
+		var forca := intensidade * (1.0 - i / 6.0)
+		_tween_tremor.tween_property(camera, "offset", Vector2(randf_range(-forca, forca), randf_range(-forca, forca)), 0.04)
+	_tween_tremor.tween_property(camera, "offset", Vector2.ZERO, 0.05)
 
 
 func _on_jogador_morreu() -> void:
