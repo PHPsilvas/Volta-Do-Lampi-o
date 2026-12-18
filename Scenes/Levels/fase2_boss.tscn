@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Bosses/Boitata/boitata.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/boss_health_bar.tscn" id="5_bar"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/player_health_bar.tscn" id="6_player_bar"]
-[ext_resource type="AudioStream" path="res://Sounds/Boss_fight.flac" id="6_boss_music"]
+[ext_resource type="AudioStream" path="res://Sounds/Boss_fight.ogg" id="6_boss_music"]
 
 [sub_resource type="Gradient" id="Gradient_lampiao"]
 offsets = PackedFloat32Array(0, 0.4, 1)

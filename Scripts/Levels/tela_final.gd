@@ -45,6 +45,8 @@ func _input(event: InputEvent) -> void:
 		var t := create_tween()
 		t.tween_property(self, "modulate:a", 0.0, 0.6)
 		await t.finished
+		# Numa nova partida as aberturas das fases aparecem de novo
+		ArenaBoss.resetar_aberturas()
 		get_tree().change_scene_to_file(MENU)
 
 

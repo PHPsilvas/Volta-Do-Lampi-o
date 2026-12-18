@@ -1,3 +1,4 @@
+class_name ArenaBoss
 extends Node2D
 ## Script genérico de arena de boss (usado pelas fases 1 e 2).
 ## Mostra o cartão de abertura da fase (título + lenda, até o jogador
@@ -28,10 +29,16 @@ signal fase_concluida
 @export var tempo_ate_proxima: float = 3.0
 
 const FONTE := preload("res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.ttf")
+const MENU_PRINCIPAL := "res://Scenes/Menu/main_menu.tscn"
 
 ## Guarda a última fase que já mostrou a abertura, para não repetir o
 ## cartão inteiro quando a fase reinicia depois de o jogador morrer.
 static var _abertura_vista: String = ""
+
+
+## Faz as aberturas aparecerem de novo (nova partida).
+static func resetar_aberturas() -> void:
+	_abertura_vista = ""
 
 @onready var mensagem: Label = $Mensagens/Texto
 @onready var boss_fight_sound: AudioStreamPlayer = get_node_or_null("BossFightSound")
@@ -41,6 +48,7 @@ var _tween_tremor: Tween
 var _cortina: ColorRect
 var _cartao: VBoxContainer
 var _pular_abertura: bool = false
+var _pausa: MenuPausa
 
 
 func _ready() -> void:
@@ -51,8 +59,28 @@ func _ready() -> void:
 		boss.luta_iniciada.connect(_on_luta_iniciada)
 		boss.boss_derrotado.connect(_on_boss_derrotado)
 		boss.pediu_tremor.connect(tremer_camera)
+	if boss_fight_sound and boss_fight_sound.stream is AudioStreamOggVorbis:
+		boss_fight_sound.stream.loop = true
+	_pausa = MenuPausa.new()
+	add_child(_pausa)
+	_pausa.reiniciar_pedido.connect(func(): get_tree().reload_current_scene())
+	_pausa.menu_pedido.connect(_voltar_ao_menu)
 	_criar_cortina()
 	_abrir_fase()
+
+
+func _voltar_ao_menu() -> void:
+	# Na próxima partida as aberturas aparecem de novo
+	resetar_aberturas()
+	get_tree().change_scene_to_file(MENU_PRINCIPAL)
+
+
+func _parar_musica(duracao: float) -> void:
+	if boss_fight_sound == null or not boss_fight_sound.playing:
+		return
+	var t := create_tween()
+	t.tween_property(boss_fight_sound, "volume_db", -40.0, duracao)
+	t.tween_callback(boss_fight_sound.stop)
 
 
 func tremer_camera(intensidade: float) -> void:
@@ -99,6 +127,7 @@ func _abrir_fase() -> void:
 	await clarear.finished
 	_cortina.visible = false
 	_congelar(false)
+	_pausa.habilitado = true
 
 
 func _input(event: InputEvent) -> void:
@@ -111,6 +140,7 @@ func _input(event: InputEvent) -> void:
 func _ir_para_proxima_fase() -> void:
 	if proxima_cena == "":
 		return
+	_pausa.habilitado = false
 	await get_tree().create_timer(tempo_ate_proxima).timeout
 	_cortina.visible = true
 	var escurecer := create_tween()
@@ -181,6 +211,8 @@ func _on_jogador_morreu() -> void:
 	if _terminou:
 		return
 	_terminou = true
+	_pausa.habilitado = false
+	_parar_musica(1.0)
 	_mostrar("VOCÊ MORREU", Color(0.75, 0.1, 0.08))
 	jogador.set_physics_process(false)
 	jogador.velocity = Vector2.ZERO
@@ -193,6 +225,7 @@ func _on_boss_derrotado() -> void:
 		return
 	_terminou = true
 	_mostrar("INIMIGO ABATIDO", Color(0.95, 0.8, 0.4))
+	_parar_musica(2.5)
 	fase_concluida.emit()
 	_ir_para_proxima_fase()
 

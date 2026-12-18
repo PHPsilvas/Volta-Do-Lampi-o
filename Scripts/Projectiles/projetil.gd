@@ -33,7 +33,8 @@ func _ready() -> void:
 		# Cada projétil tem o próprio HitLog: acerta no máximo uma vez
 		var hitbox := Hitbox.new(atirador_stats, 0.0, forma, HitLog.new(), false)
 		add_child(hitbox)
-		hitbox.area_entered.connect(_on_hitbox_area_entered)
+		# Some ao acertar alguém (o sinal só vem quando o golpe vale de fato)
+		hitbox.has_hit.connect(queue_free)
 
 	get_tree().create_timer(tempo_de_vida, false).timeout.connect(queue_free)
 
@@ -46,11 +47,6 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, raio + 2.0, cor_borda)
 	draw_circle(Vector2.ZERO, raio, cor)
 	draw_circle(Vector2(raio * 0.3, -raio * 0.3), raio * 0.35, Color(1, 1, 0.8))
-
-
-func _on_hitbox_area_entered(area: Area2D) -> void:
-	if area.has_method("dano_recebido"):
-		queue_free()
 
 
 func _on_body_entered(_body: Node2D) -> void:

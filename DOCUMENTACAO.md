@@ -283,3 +283,25 @@ Os itens abaixo foram levantados por inspeção estática de todos os scripts, c
 5. **[Crítico]** Corrigir `BulletPlayer` (remover `Hurtbox`, ajustar camadas para `TileMapObjects`, adicionar lifetime e `_physics_process`) e limpar os `= null` de `encourado.tscn`.
 6. **[Alto]** Separar tweens/flags de invencibilidade no jogador e padronizar camadas de colisão da `test_level.tscn`.
 7. **[Médio]** Remover a `ProgressBar` antiga de `player_character.tscn`, atualizar a tela de Controles no menu e definir o fluxo pós-vitória da Fase 2.
+
+---
+
+## Parte 3 — Correções feitas na branch `fael-v1`
+
+Base: `fases-fael` + `main` + `soundtrack`. Testado no Godot 4.8 (jogo completo do menu à tela de FIM, sem erros no console).
+
+| Item da auditoria | O que foi feito |
+|---|---|
+| 1 e 7 — Stats/buffs | `Stats.gd` ganhou `base_vida_maxima`, `base_defesa`, `base_ataque` (exportados); `*_atual` agora são recalculados a partir deles + buffs. `StatBuff._init` corrigido. Encourado 120/12, Boitatá 200/25, fogo 1/8 voltaram a valer. |
+| 2 — Balas dos bosses | `projetil.gd` some quando o `Hitbox` confirma o acerto (sinal `has_hit`). |
+| 3 — Aparo do Boitatá | `Hitbox` só emite `has_hit` depois de validar o golpe e passa a si mesmo para a `Hurtbox`. A `Hurtbox` pergunta ao dono (`tentar_aparar`) antes de aplicar dano. O jogador apara quando a investida (grupo `ataque_aparavel`) encosta nele nos primeiros `janela_aparo` (0,3 s) do golpe da peixeira: não toma dano e chama `aparado()` no Boitatá. Removido `$Hitbox` inexistente. Recarga da peixeira: 3 s → 1 s. |
+| 4 — Dano no spawn | O jogador só anima dano quando a vida diminui. |
+| 5 — `= null` no Encourado | Linhas removidas de `encourado.tscn`. |
+| 6 e 11 — Bala do jogador | Sem `Hurtbox`; camada 0 / máscara 8 (some em paredes e objetos); vida útil de 2 s; movimento em `_physics_process`; dano vem do ataque do jogador; shader no `Sprite2D` com `clamp`. |
+| 8 — Tweens/invencibilidade | Invencibilidade por motivos independentes (rolagem, dano, golpe); tweens separados; `reset_tween` restaura o sprite. |
+| 10 e 15 — Jogador | Arma já aponta para a direção inicial; `duracao_invencibilidade` sem acento; carregador apaga as balas na ordem pelo nome; `autoplay` do `AnimationPlayer` removido; `print`s de debug removidos. |
+| 12 — Barra duplicada | Já não existia após o merge dos sprites novos. |
+| 13 — Controles / fim | Tela de Controles atualizada (Enter atira, Esc pausa). Fase 2 termina na `tela_final.tscn`, que volta ao menu. |
+| Trilha sonora | `Boss_fight.flac` convertido para `.ogg` (o Godot não lê FLAC; 20 MB → 1,9 MB) e toca em loop durante a luta. Tiro, recarga e mugido do Boitatá ligados. A branch `soundtrack` tinha marcadores de conflito (`<<<<<<<`) dentro de `player_character.tscn`; removidos. |
+| Novo | Menu de pausa (`Scripts/UI/menu_pausa.gd`): Esc → Continuar / Reiniciar fase / Voltar ao menu. |
+| Limpeza | Removidos `node.tscn`, `Enemy.tscn`, `Scripts/EnemyTest/` e `test_level.tscn` (não eram usados). `Tilemap1.tscn` foi mantido, mas não é usado: a Fase 1 usa `Mapas/mapa_fase1.tscn`. |

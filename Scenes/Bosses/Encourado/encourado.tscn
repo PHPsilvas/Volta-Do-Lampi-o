@@ -22,22 +22,9 @@ motion_mode = 1
 script = ExtResource("1_boss")
 nome_boss = "Encourado"
 stats = ExtResource("2_stats")
-raio_ativacao = null
-velocidade_movimento = null
-aceleracao = null
-distancia_preferida = null
-distancia_minima = null
-tolerancia_distancia = null
-forca_strafe = null
-intervalo_troca_strafe = null
 cena_projetil = ExtResource("3_bala")
 padroes_ataque = Array[ExtResource("4_lbq32")]([ExtResource("4_tiro"), ExtResource("5_leque")])
 padroes_fase_2 = Array[ExtResource("4_lbq32")]([ExtResource("6_rajada")])
-limiar_fase_2 = null
-cooldown_ataque = null
-tempo_telegrafo = null
-tempo_vulneravel = null
-max_projeteis_ativos = null
 
 [node name="Visual" type="Node2D" parent="." unique_id=1926772000]
 

@@ -18,13 +18,19 @@ func _ready() -> void:
 			CollisionPresetsAPI.set_node_preset(self, CollisionPresets.EnemyHurtbox)
 
 
-func has_hit(damage: int,aparar: bool):
+## Recebe um golpe. Devolve true se o golpe "acertou" (mesmo sem tirar vida,
+## como no boss blindado) e false se ele foi aparado pelo dono da Hurtbox.
+## origem: o Hitbox que bateu (usado pelo aparo do jogador).
+func has_hit(damage: float, aparar: bool = false, origem: Hitbox = null) -> bool:
+	# O jogador pode aparar ataques marcados como aparáveis (investida do Boitatá)
+	if owner.has_method("tentar_aparar") and owner.tentar_aparar(origem):
+		return false
 	# Bosses podem ficar imunes (ex.: Boitatá blindado): o golpe é ignorado
 	if owner.get("invulneravel") == true:
 		if owner.has_method("dano_bloqueado"):
 			owner.dano_bloqueado(damage)
 		if owner.has_method("aparado") and aparar:
 			owner.aparado()
-		return
+		return true
 	owner_stats.vida -= damage
-	
+	return true
