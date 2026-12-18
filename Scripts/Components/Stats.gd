@@ -27,9 +27,15 @@ signal vida_mudou(vida_atual: int, vida_maxima: int)
 @export var faction: Factions = Factions.PLAYER
 
 
-@export var vida_maxima_atual: float  = 100
-@export var defesa_atual: float = 10
-@export var ataque_atual: float = 10
+## Valores base (os que se editam no Inspetor / nos .tres dos bosses).
+@export var base_vida_maxima: float = 100
+@export var base_defesa: float = 10
+@export var base_ataque: float = 10
+
+## Valores em uso, recalculados a partir dos base_* + buffs.
+var vida_maxima_atual: float = 100
+var defesa_atual: float = 10
+var ataque_atual: float = 10
 
 
 var vida: float = 0.0: set = _on_health_set
@@ -45,8 +51,10 @@ func setup_stats() -> void:
 	
 func recalculate_stats() -> void:
 	# Sempre parte dos valores base, para que os buffs não se acumulem a cada recálculo
-	
-	
+	vida_maxima_atual = base_vida_maxima
+	defesa_atual = base_defesa
+	ataque_atual = base_ataque
+
 	var stat_multi: Dictionary = {}
 	var stat_add: Dictionary = {}
 	for buff in stat_buffs:

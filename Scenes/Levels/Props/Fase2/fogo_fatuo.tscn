@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Levels/Fase2/objetos/fogo_fatuo.png" id="1_tex"]
+[ext_resource type="Script" path="res://Scripts/Levels/sprite_animado.gd" id="2_anim"]
+[ext_resource type="Script" path="res://Scripts/Levels/luz_tremula.gd" id="3_luz"]
+[ext_resource type="Script" path="res://Scripts/Levels/fogo_fatuo.gd" id="4_fatuo"]
+
+[sub_resource type="Gradient" id="Gradient_luz"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_luz"]
+gradient = SubResource("Gradient_luz")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="FogoFatuo" type="Node2D"]
+scale = Vector2(4, 4)
+script = ExtResource("4_fatuo")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+offset = Vector2(0, -6)
+hframes = 4
+script = ExtResource("2_anim")
+fps = 6
+
+[node name="Luz" type="PointLight2D" parent="."]
+position = Vector2(0, -6)
+color = Color(0.45, 1, 0.9, 1)
+energy = 1
+texture = SubResource("GradientTexture2D_luz")
+texture_scale = 0.8
+script = ExtResource("3_luz")
+variacao = 0.15

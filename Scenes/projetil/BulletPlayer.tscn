@@ -4,7 +4,6 @@
 [ext_resource type="Shader" uid="uid://dnp4h7lyomf6q" path="res://Scenes/projetil/ShaderBallet.gdshader" id="1_unl5p"]
 [ext_resource type="Script" uid="uid://cmcltx3323rtb" path="res://Scripts/Components/Stats.gd" id="2_83ppc"]
 [ext_resource type="Texture2D" uid="uid://dis1gecnrisai" path="res://Assets/Projectile/P1_Bullet_Pink.png" id="2_unl5p"]
-[ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="3_bsy36"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2mjqt"]
 shader = ExtResource("1_unl5p")
@@ -26,25 +25,18 @@ region = Rect2(0, 0, 5, 17)
 size = Vector2(17, 5)
 
 [node name="BulletPlayer" type="Area2D" unique_id=89616293]
-material = SubResource("ShaderMaterial_2mjqt")
 scale = Vector2(2, 2)
-collision_layer = 2
+collision_layer = 0
+collision_mask = 8
 script = ExtResource("1_83ppc")
 stats = SubResource("Resource_2mjqt")
 shape = SubResource("RectangleShape2D_u8khy")
-speed = 600
-metadata/collision_preset_name = &"__custom__"
+speed = 600.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=691373839]
+material = SubResource("ShaderMaterial_2mjqt")
 rotation = 1.5707964
 texture = SubResource("AtlasTexture_plbqc")
-
-[node name="Hurtbox" type="Area2D" parent="." unique_id=1586047927]
-script = ExtResource("3_bsy36")
-metadata/_custom_type_script = "uid://1v7jh7a7102d"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1504833872]
-shape = SubResource("RectangleShape2D_yxxhv")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=868416858]
 shape = SubResource("RectangleShape2D_yxxhv")

@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody2D
 
-enum State { MOVE, ROLL, ATTACK, PARRY }
+enum State { MOVE, ROLL, PARRY }
 
 #Bullet
 @export var bullet_scene: PackedScene 
@@ -18,13 +18,21 @@ var tween:Tween
 var bullet_tween: Tween
 @onready var carregador := $carregador
 var numero_Balas: int = 6
-var tempo_carregamento:int = 3
+const SOM_TIRO := preload("res://Sounds/shot.wav")
+const SOM_RECARGA := preload("res://Sounds/recarga.mp3")
+var _som_tiro: AudioStreamPlayer
+var _som_recarga: AudioStreamPlayer
 
 
 
 #invencibilidade
-@export var duração_invencibilidade :int = 1
+@export var duracao_invencibilidade: float = 1.0
 @export var velocidade_piscada := 0.1
+## Motivos ativos de invencibilidade (rolagem, dano, aparo). A hurtbox só
+## volta a funcionar quando nenhum deles estiver ativo.
+var _invencivel_por: Dictionary = {}
+var _tween_aparo: Tween
+var _vida_anterior: float = -1.0
 
 @export_range(0, 1000) var SPEED := 50
 
@@ -46,10 +54,15 @@ var last_direction: Vector2 = Vector2.DOWN
 #parry
 var parry_duration: float = 0.5
 var parry_timer: float = 0.0
+## Começo do golpe em que ele também APARA ataques aparáveis (investida do
+## Boitatá): o dano é anulado e o boss fica atordoado.
+@export var janela_aparo: float = 0.3
+## Avisado quando um aparo dá certo (para efeitos ou sons).
+signal aparou
 
 #hitbox
-@onready var hitbox: Area2D = $Hitbox
 @onready var hurtbox: Hurtbox = $Hurtbox
+@onready var marcador_golpe: Marker2D = $CollisionMarker/CollisionMarker2
 
 
 
@@ -58,6 +71,7 @@ var playback : AnimationNodeStateMachinePlayback
 @export var animation_tree: AnimationTree
 @onready var timer = $Timer
 @onready var sprite: Node2D = $sprites
+@onready var sword_sound: AudioStreamPlayer = get_node_or_null("SwordSound")
 
 
 var current_state: State = State.MOVE
@@ -66,7 +80,22 @@ var current_state: State = State.MOVE
 func _ready() -> void:
 	add_to_group("jogador")
 	playback = animation_tree["parameters/playback"]
-	stats.vida_mudou.connect(animacao_dano)
+	stats.vida_mudou.connect(_on_vida_mudou)
+	# Os Stats podem já ter sido inicializados antes deste _ready
+	if stats.vida > 0.0:
+		_vida_anterior = stats.vida
+	# Sem isso, o primeiro tiro sai para a direita com o jogador olhando para baixo
+	weapon_pivot.rotation = last_direction.angle()
+	_som_tiro = _novo_som(SOM_TIRO, -8.0)
+	_som_recarga = _novo_som(SOM_RECARGA, -4.0)
+
+
+func _novo_som(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = volume_db
+	add_child(p)
+	return p
 	
 
 
@@ -89,9 +118,12 @@ func _physics_process(_delta: float) -> void:
 
 # Frames de invencibilidade: desligar monitorable faz projéteis e hitboxes
 # inimigas atravessarem o jogador durante a rolagem
-func set_invencivel(valor: bool) -> void:
-	print("invencivel")
-	hurtbox.set_deferred("monitorable", not valor)
+func set_invencivel(valor: bool, motivo: StringName = &"geral") -> void:
+	if valor:
+		_invencivel_por[motivo] = true
+	else:
+		_invencivel_por.erase(motivo)
+	hurtbox.set_deferred("monitorable", _invencivel_por.is_empty())
 
 
 
@@ -145,7 +177,7 @@ func start_dash() -> void:
 	# Se estiver em movimento, usa o vetor atual; se estiver parado, usa a última direção olhada
 	dash_direction = vector if vector != Vector2.ZERO else last_direction
 	velocity = dash_direction * roll_speed
-	set_invencivel(true)
+	set_invencivel(true, &"rolagem")
 	
 	animation_tree["parameters/Roll/blend_position"] = dash_direction
 	playback.travel("Roll")
@@ -161,7 +193,7 @@ func handle_dash_state(delta: float) -> void:
 	# Quando a animação terminar e a AnimationTree voltar para Idle/Running
 	if roll_timer <= 0.0:
 		current_state = State.MOVE
-		set_invencivel(false)
+		set_invencivel(false, &"rolagem")
 		velocity = Vector2.ZERO
 		select_animation()
 
@@ -173,17 +205,51 @@ func Parry():
 	current_state = State.PARRY
 	parry_direction = vector if vector != Vector2.ZERO else last_direction
 	playback.travel("Parry")
+	if sword_sound and sword_sound.stream:
+		sword_sound.pitch_scale = 1.0
+		sword_sound.play()
 	velocity = Vector2.ZERO
 	parry_timer = parry_duration
 	animation_tree["parameters/Parry/blend_position"] = parry_direction
 	
-	#hitbox
+	#hitbox (o marcador gira junto com a animação do golpe)
 	var hitlog = HitLog.new()
 	for n in 3:
-		hitbox = Hitbox.new(stats,0.5,hitbox_shape, hitlog,true)
-		hitbox.position.x = (n*10)-10
-		hitbox.has_hit.connect(_has_hit)
-		get_child(0).get_child(0).add_child(hitbox)
+		var golpe := Hitbox.new(stats, 0.5, hitbox_shape, hitlog, true)
+		golpe.position.x = (n*10)-10
+		golpe.has_hit.connect(_has_hit)
+		marcador_golpe.add_child(golpe)
+
+
+## Chamado pela Hurtbox do jogador antes de aplicar dano. Se o golpe da
+## peixeira ainda estiver na janela de aparo e o ataque for aparável, o dano
+## é anulado e o atacante é avisado (o Boitatá fica atordoado).
+func tentar_aparar(origem: Hitbox) -> bool:
+	if current_state != State.PARRY or origem == null:
+		return false
+	if parry_duration - parry_timer > janela_aparo:
+		return false
+	if not origem.is_in_group(&"ataque_aparavel"):
+		return false
+	var atacante: Object = origem.get_meta("origem", null)
+	if atacante == null or not atacante.has_method("aparado"):
+		return false
+	if not atacante.aparado():
+		return false
+	_efeito_aparo()
+	aparou.emit()
+	return true
+
+
+func _efeito_aparo() -> void:
+	if sword_sound and sword_sound.stream:
+		sword_sound.pitch_scale = 1.4
+		sword_sound.play()
+	if _tween_aparo:
+		_tween_aparo.kill()
+	modulate = Color(1.8, 1.6, 1.0)
+	_tween_aparo = create_tween()
+	_tween_aparo.tween_property(self, "modulate", Color.WHITE, 0.3)
 
 
 func handle_parry_state(delta: float):
@@ -199,7 +265,9 @@ func handle_parry_state(delta: float):
 func reset_tween() -> void:
 	if tween:
 		tween.kill()
-		
+	# Um tween interrompido não pode deixar o sprite deformado ou transparente
+	sprite.modulate = Color.WHITE
+	sprite.scale = Vector2.ONE
 	tween = create_tween()
 	
 func reset_bullettween() -> void:
@@ -208,31 +276,38 @@ func reset_bullettween() -> void:
 		
 	bullet_tween = create_tween()
 
+## O golpe da peixeira acertou: um instante de invencibilidade como recompensa.
 func _has_hit():
-	print("aparou")
-	reset_tween()
-	set_invencivel(true)
-	
-	var ciclos: int = max(1, int(duração_invencibilidade / (velocidade_piscada * 2.0)))
-	for i in ciclos:
-		tween.tween_property(self, "modulate:a", 0.2, velocidade_piscada)
-		tween.tween_property(self, "modulate:a", 1, velocidade_piscada)
-	tween.tween_callback(func(): set_invencivel(false))
+	if _tween_aparo:
+		_tween_aparo.kill()
+	set_invencivel(true, &"golpe")
+	_tween_aparo = create_tween()
+	# Curtinho de propósito: senão bater sem parar deixaria o jogador sempre imune
+	for i in 2:
+		_tween_aparo.tween_property(self, "modulate:a", 0.4, velocidade_piscada)
+		_tween_aparo.tween_property(self, "modulate:a", 1.0, velocidade_piscada)
+	_tween_aparo.tween_callback(func():
+		modulate = Color.WHITE
+		set_invencivel(false, &"golpe"))
+
+
 func _shoot():
 	can_shoot = false
 	
-	var bullet: Object = bullet_scene.instantiate()
+	var bullet: Node2D = bullet_scene.instantiate()
 	bullet.global_position = muzzle.global_position
 	bullet.global_rotation = muzzle.global_rotation
-	
+	# A bala usa o ataque do jogador
+	bullet.set("atirador_stats", stats)
 	get_tree().current_scene.add_child(bullet)
+	_som_tiro.play()
 	
 	balaAtirada()
 
 func balaAtirada():
 	reset_bullettween()
 	bullet_tween.tween_property(
-		carregador.get_child(numero_Balas-1),"modulate", Color.BLACK, 0.5)
+		carregador.get_node("Bala%d" % numero_Balas), "modulate", Color.BLACK, 0.5)
 	bullet_tween.tween_callback(func canShoot(): can_shoot = true)
 	numero_Balas -= 1
 	
@@ -243,19 +318,27 @@ func balaAtirada():
 		
 func carregar():
 	reset_bullettween()
-	for i in 6:
+	_som_recarga.play()
+	for i in range(1, 7):
 		bullet_tween.tween_property(
-		carregador.get_child(i),"modulate", Color.WHITE, 0.5)
+		carregador.get_node("Bala%d" % i), "modulate", Color.WHITE, 0.5)
 	bullet_tween.tween_callback(
 		func canShoot(): 
 		can_shoot = true 
 		numero_Balas=6
 		)
 
-func animacao_dano(_value: int, _max_value: int) -> void:
-	print(10)
+## Só anima quando a vida DIMINUI (não no começo da fase nem ao curar).
+func _on_vida_mudou(vida_atual: float, _vida_maxima: float) -> void:
+	var levou_dano := _vida_anterior >= 0.0 and vida_atual < _vida_anterior
+	_vida_anterior = vida_atual
+	if levou_dano and vida_atual > 0.0:
+		animacao_dano()
+
+
+func animacao_dano() -> void:
 	reset_tween()
-	set_invencivel(true)
+	set_invencivel(true, &"dano")
 
 	# 1. Impacto instantâneo (flash vermelho + achatamento no sprite)
 	sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
@@ -267,8 +350,8 @@ func animacao_dano(_value: int, _max_value: int) -> void:
 		.set_trans(Tween.TRANS_ELASTIC)\
 		.set_ease(Tween.EASE_OUT)
 
-	# 3. Piscada de invencibilidade (usando for para não repetir o flash acima)
-	var ciclos: int = max(1, int(duração_invencibilidade / (velocidade_piscada * 2.0)))
+	# 3. Piscada de invencibilidade
+	var ciclos: int = maxi(1, int(duracao_invencibilidade / (velocidade_piscada * 2.0)))
 	for i in ciclos:
 		tween.tween_property(sprite, "modulate:a", 0.2, velocidade_piscada)
 		tween.tween_property(sprite, "modulate:a", 1.0, velocidade_piscada)
@@ -277,15 +360,5 @@ func animacao_dano(_value: int, _max_value: int) -> void:
 	tween.tween_callback(func():
 		sprite.modulate = Color.WHITE
 		sprite.scale = Vector2.ONE
-		set_invencivel(false)
+		set_invencivel(false, &"dano")
 	)
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	

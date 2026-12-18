@@ -48,15 +48,14 @@ func _ready() -> void:
 
 
 func _on_area_entered(area: Area2D):
-	
-	has_hit.emit()
 	if not area.has_method("has_hit"):
 		return
-	
+
 	var hurtbox_owner = area.owner
 	if hit_log:
 		if hit_log.has_hit(hurtbox_owner):
 			return
-		else:
-			hit_log.log_hit(hurtbox_owner)
-	area.has_hit(attacker_stats.ataque_atual,is_aparar)
+		hit_log.log_hit(hurtbox_owner)
+	# A Hurtbox devolve false quando o golpe foi aparado (nada acertou).
+	if area.has_hit(attacker_stats.ataque_atual, is_aparar, self):
+		has_hit.emit()

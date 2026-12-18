@@ -93,9 +93,17 @@ var _bateu_parede: bool = false
 var _distancia_desde_chama: float = 0.0
 
 
+const SOM_MUGIDO := preload("res://Sounds/cow.wav")
+var _som_mugido: AudioStreamPlayer
+
+
 func _ready() -> void:
 	super()
 	invulneravel = true
+	_som_mugido = AudioStreamPlayer.new()
+	_som_mugido.stream = SOM_MUGIDO
+	_som_mugido.volume_db = -6.0
+	add_child(_som_mugido)
 	linha_aviso.visible = false
 	serpentes.play(&"agitadas")
 	serpentes.animation_finished.connect(_ao_terminar_animacao_serpentes)
@@ -193,6 +201,9 @@ func _mudar_estado(novo: Estado) -> void:
 			serpentes.speed_scale = 1.0
 			_tocar(&"agitadas", serpentes)
 		Estado.PREPARAR:
+			# Muge ao começar uma sequência de investidas (aviso sonoro)
+			if _primeira_da_sequencia and not _som_mugido.playing:
+				_som_mugido.play()
 			if _primeira_da_sequencia or investida_atual.mirar_novamente:
 				direcao_investida = _direcao_ate_alvo(global_position + centro_corpo)
 			_olhar_para_direcao(direcao_investida)
