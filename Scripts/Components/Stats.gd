@@ -23,15 +23,13 @@ const STAT_CURVES: Dictionary[StatusMelhoraveis,Curve] = {
 signal vida_zerada
 signal vida_mudou(vida_atual: int, vida_maxima: int)
 
-@export var base_vida_maxima: int  = 100
-@export var base_defesa: int = 10
-@export var base_ataque: int = 10
+
 @export var faction: Factions = Factions.PLAYER
 
 
-var vida_maxima_atual: float  = 100
-var defesa_atual: float = 10
-var ataque_atual: float = 10
+@export var vida_maxima_atual: float  = 100
+@export var defesa_atual: float = 10
+@export var ataque_atual: float = 10
 
 
 var vida: float = 0.0: set = _on_health_set
@@ -47,9 +45,7 @@ func setup_stats() -> void:
 	
 func recalculate_stats() -> void:
 	# Sempre parte dos valores base, para que os buffs não se acumulem a cada recálculo
-	vida_maxima_atual = base_vida_maxima
-	defesa_atual = base_defesa
-	ataque_atual = base_ataque
+	
 	
 	var stat_multi: Dictionary = {}
 	var stat_add: Dictionary = {}

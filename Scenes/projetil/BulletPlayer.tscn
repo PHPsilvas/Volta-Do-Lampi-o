@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://bfripqoxrkoqw"]
+
+[ext_resource type="Script" uid="uid://c1q8khpti3lm1" path="res://Scenes/projetil/bullet_player.gd" id="1_83ppc"]
+[ext_resource type="Shader" uid="uid://dnp4h7lyomf6q" path="res://Scenes/projetil/ShaderBallet.gdshader" id="1_unl5p"]
+[ext_resource type="Script" uid="uid://cmcltx3323rtb" path="res://Scripts/Components/Stats.gd" id="2_83ppc"]
+[ext_resource type="Texture2D" uid="uid://dis1gecnrisai" path="res://Assets/Projectile/P1_Bullet_Pink.png" id="2_unl5p"]
+[ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="3_bsy36"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2mjqt"]
+shader = ExtResource("1_unl5p")
+shader_parameter/line_color = Color(1, 1, 1, 1)
+shader_parameter/line_thickness = 1.0
+
+[sub_resource type="Resource" id="Resource_2mjqt"]
+script = ExtResource("2_83ppc")
+metadata/_custom_type_script = "uid://cmcltx3323rtb"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u8khy"]
+size = Vector2(17, 5)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_plbqc"]
+atlas = ExtResource("2_unl5p")
+region = Rect2(0, 0, 5, 17)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yxxhv"]
+size = Vector2(17, 5)
+
+[node name="BulletPlayer" type="Area2D" unique_id=89616293]
+material = SubResource("ShaderMaterial_2mjqt")
+scale = Vector2(2, 2)
+collision_layer = 2
+script = ExtResource("1_83ppc")
+stats = SubResource("Resource_2mjqt")
+shape = SubResource("RectangleShape2D_u8khy")
+speed = 600
+metadata/collision_preset_name = &"__custom__"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=691373839]
+rotation = 1.5707964
+texture = SubResource("AtlasTexture_plbqc")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1586047927]
+script = ExtResource("3_bsy36")
+metadata/_custom_type_script = "uid://1v7jh7a7102d"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1504833872]
+shape = SubResource("RectangleShape2D_yxxhv")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=868416858]
+shape = SubResource("RectangleShape2D_yxxhv")

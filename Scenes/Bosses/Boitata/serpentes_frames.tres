@@ -1,9 +1,9 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://sa72yh4c5g7s"]
 
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Boitata/serpentes_agitadas.png" id="1_agitadas"]
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Boitata/serpentes_recuar.png" id="2_recuar"]
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Boitata/serpentes_recolhidas.png" id="3_recolhidas"]
-[ext_resource type="Texture2D" path="res://Assets/Bosses/Boitata/serpentes_voltar.png" id="4_voltar"]
+[ext_resource type="Texture2D" uid="uid://wqcprbet5apl" path="res://Assets/Bosses/Boitata/serpentes_agitadas.png" id="1_agitadas"]
+[ext_resource type="Texture2D" uid="uid://ccs5qe71i0end" path="res://Assets/Bosses/Boitata/serpentes_recuar.png" id="2_recuar"]
+[ext_resource type="Texture2D" uid="uid://bljwqkr2nba6w" path="res://Assets/Bosses/Boitata/serpentes_recolhidas.png" id="3_recolhidas"]
+[ext_resource type="Texture2D" uid="uid://did8irf0ab8yj" path="res://Assets/Bosses/Boitata/serpentes_voltar.png" id="4_voltar"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_agitadas_0"]
 atlas = ExtResource("1_agitadas")
@@ -29,6 +29,14 @@ region = Rect2(256, 0, 64, 48)
 atlas = ExtResource("1_agitadas")
 region = Rect2(320, 0, 64, 48)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_recolhidas_0"]
+atlas = ExtResource("3_recolhidas")
+region = Rect2(0, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_recolhidas_1"]
+atlas = ExtResource("3_recolhidas")
+region = Rect2(64, 0, 64, 48)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_recuar_0"]
 atlas = ExtResource("2_recuar")
 region = Rect2(0, 0, 64, 48)
@@ -40,14 +48,6 @@ region = Rect2(64, 0, 64, 48)
 [sub_resource type="AtlasTexture" id="AtlasTexture_recuar_2"]
 atlas = ExtResource("2_recuar")
 region = Rect2(128, 0, 64, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_recolhidas_0"]
-atlas = ExtResource("3_recolhidas")
-region = Rect2(0, 0, 64, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_recolhidas_1"]
-atlas = ExtResource("3_recolhidas")
-region = Rect2(64, 0, 64, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_voltar_0"]
 atlas = ExtResource("4_voltar")
@@ -82,9 +82,20 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_agitadas_5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"agitadas",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_recolhidas_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_recolhidas_1")
+}],
+"loop": 1,
+"name": &"recolhidas",
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -96,20 +107,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_recuar_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"recuar",
 "speed": 12.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_recolhidas_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_recolhidas_1")
-}],
-"loop": true,
-"name": &"recolhidas",
-"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -121,7 +121,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_voltar_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"voltar",
 "speed": 12.0
 }]

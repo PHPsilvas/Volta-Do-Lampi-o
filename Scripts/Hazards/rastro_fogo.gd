@@ -24,7 +24,7 @@ func _ready() -> void:
 	if stats_atacante:
 		var forma := CircleShape2D.new()
 		forma.radius = raio
-		add_child(Hitbox.new(stats_atacante, duracao, forma, HitLog.new()))
+		add_child(Hitbox.new(stats_atacante, duracao, forma, HitLog.new(),false))
 	var tween := create_tween()
 	tween.tween_interval(duracao * 0.65)
 	tween.tween_property(self, "modulate:a", 0.0, duracao * 0.35)
