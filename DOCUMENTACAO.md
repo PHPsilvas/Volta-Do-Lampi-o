@@ -320,6 +320,7 @@ Muitos anos depois de morto, Lampião descansava em paz debaixo de uma cruz de b
 Menu ─ JOGAR ─► introducao.tscn (5 quadros + título; ESC pula)
    └─► Fase 1 (Encourado) — Lampião só tem o revólver
           └─ Encourado morre ─► a peixeira dele cai ─► Lampião pega ─► cartão da peixeira
+             ─► a porteira do norte se abre e uma fumaça desce pela estrada ─► Lampião anda até lá
    └─► Fase 2 (Boitatá) — Lampião começa com a peixeira (golpe + aparo)
    └─► tela_final.tscn ("FIM... POR ENQUANTO") ─► Menu
 ```
@@ -329,9 +330,10 @@ Menu ─ JOGAR ─► introducao.tscn (5 quadros + título; ESC pula)
 |---|---|
 | `Scenes/Levels/introducao.tscn` + `Scripts/Levels/introducao.gd` | Introdução com texto sendo escrito, cruz com chapéu de couro e vela que apaga/fica vermelha. |
 | `player_character.gd` | `tem_peixeira`: sem ela, ESPAÇO não faz nada. |
-| `arena_boss.gd` | `jogador_comeca_com_peixeira`, `boss_deixa_peixeira` e textos do cartão da peixeira; cartões genéricos (`_mostrar_cartao`). |
+| `arena_boss.gd` | `jogador_comeca_com_peixeira`, `boss_deixa_peixeira` e textos do cartão da peixeira; cartões genéricos (`_mostrar_cartao`). Grupo "Saída depois da vitória" (`seguir_fumaca`, `ponto_saida`, `porteira`, `celulas_porteira`): abre a porteira, cria a fumaça e espera o jogador chegar. |
 | `Scripts/Levels/peixeira_item.gd` | Item da peixeira no chão (cai, brilha, é pego ao encostar). |
-| `encourado.gd` | Fase 2 (≤ 50% de vida): saca a peixeira e mistura tiros com **avanços com faca** (linha vermelha de aviso, trava a direção, 1 ou 2 avanços, golpe 1,6× o tiro). Deixa a peixeira cair ao morrer. |
+| `encourado.gd` | Fase 2 (≤ 50% de vida): para um instante, pendura o bacamarte nas costas e saca a peixeira (sem texto na tela). Mistura tiros com **avanços com faca** (linha vermelha de aviso, trava a direção, 1 ou 2 avanços, golpe 1,6× o tiro). Deixa a peixeira cair ao morrer. |
+| `tools/gerar_sprites_encourado.py` | Novas animações `sacar`, `faca_parado`, `faca_andar`, `faca_preparar` e `faca_golpe`. A faca segue o modelo da peixeira do jogador (lâmina branca de 2 px, cabo azul-escuro, corte em crescente branco). As 5 animações antigas não mudaram. |
 | `encourado.tscn` e `Ataques/*.tres` | Mais rápido e agressivo: velocidade 185, cooldown 1,2 s, aviso 0,55 s, janela vulnerável 0,9 s, até 8 balas; tiros a 400, leque de 7 balas a 330, rajada de 4 tiros a 420. |
-| `tools/gerar_peixeira.py` | Gera `Assets/Itens/peixeira.png`. |
+| `tools/gerar_peixeira.py` | Gera `Assets/Itens/peixeira.png` (13x4, no mesmo modelo da peixeira do jogador). |
 | Textos | Aberturas das fases, Controles e tela final contam a nova história. |

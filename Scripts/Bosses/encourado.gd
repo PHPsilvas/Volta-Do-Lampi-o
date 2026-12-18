@@ -42,7 +42,7 @@ enum Estado { INATIVO, PERSEGUIR, TELEGRAFAR, ATACAR, RECUPERAR, PREPARAR_FACA, 
 
 @export_group("Peixeira (fase 2)")
 ## Chance de escolher o avanço com a peixeira em vez de atirar (fase 2).
-@export_range(0.0, 1.0) var chance_facada: float = 0.55
+@export_range(0.0, 1.0) var chance_facada: float = 0.45
 ## Só avança se o jogador estiver mais perto que isso.
 @export var distancia_facada: float = 560.0
 ## Aviso antes do avanço (linha vermelha mostrando o caminho).
@@ -55,13 +55,16 @@ enum Estado { INATIVO, PERSEGUIR, TELEGRAFAR, ATACAR, RECUPERAR, PREPARAR_FACA, 
 ## Chance de emendar um segundo avanço logo depois do primeiro.
 @export_range(0.0, 1.0) var chance_avanco_duplo: float = 0.4
 
-const TEXTURA_PEIXEIRA := preload("res://Assets/Itens/peixeira.png")
+const SOM_SACAR := preload("res://Sounds/sword.wav")
 ## Centro do corpo (onde fica o golpe e de onde sai a linha de aviso).
 const CENTRO_CORPO := Vector2(4, -72)
 
 @onready var muzzle: Marker2D = $Visual/Muzzle
 
-var peixeira: Sprite2D
+## Na fase 2 ele anda com a peixeira na mão (bacamarte nas costas).
+var com_peixeira: bool = false
+var _tempo_sacando: float = 0.0
+var _som_sacar: AudioStreamPlayer
 var _linha_facada: Line2D
 var _golpe: Hitbox
 var _stats_faca: Stats
@@ -78,14 +81,11 @@ var ataque_atual: BossAttackPattern
 func _ready() -> void:
 	super()
 	_sortear_strafe()
-	# Peixeira na mão (aparece na fase 2). Filha do Visual: vira junto com ele.
-	peixeira = Sprite2D.new()
-	peixeira.texture = TEXTURA_PEIXEIRA
-	peixeira.scale = Vector2(4, 4)
-	peixeira.position = Vector2(-34, -60)
-	peixeira.rotation = deg_to_rad(-30)
-	peixeira.visible = false
-	visual.add_child(peixeira)
+	_som_sacar = AudioStreamPlayer.new()
+	_som_sacar.stream = SOM_SACAR
+	_som_sacar.pitch_scale = 0.7
+	_som_sacar.volume_db = -4.0
+	add_child(_som_sacar)
 	_linha_facada = Line2D.new()
 	_linha_facada.width = 16.0
 	_linha_facada.default_color = Color(0.9, 0.1, 0.05, 0.0)
@@ -101,32 +101,24 @@ func _ao_mudar_fase(nova_fase: int) -> void:
 	if nova_fase < 2:
 		return
 	_stats_faca.recalculate_stats()
-	peixeira.visible = true
-	_texto_flutuante("SACOU A PEIXEIRA!", Color(0.95, 0.3, 0.2))
-	pediu_tremor.emit(8.0)
-	var t := create_tween()
-	t.tween_property(peixeira, "self_modulate", Color(3, 3, 3), 0.08)
-	t.tween_property(peixeira, "self_modulate", Color.WHITE, 0.3)
-
-
-func _texto_flutuante(texto: String, cor: Color) -> void:
-	var l := Label.new()
-	l.text = texto
-	l.add_theme_color_override("font_color", cor)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 8)
-	l.add_theme_font_size_override("font_size", 30)
-	l.position = alerta.position + Vector2(-110, -10)
-	add_child(l)
-	var t := create_tween().set_parallel()
-	t.tween_property(l, "position:y", l.position.y - 60.0, 1.4)
-	t.tween_property(l, "modulate:a", 0.0, 1.4).set_delay(0.6)
-	t.chain().tween_callback(l.queue_free)
+	com_peixeira = true
+	# Se estiver só andando, para um instante para pendurar o bacamarte
+	# nas costas e puxar a peixeira do cinto
+	if estado == Estado.PERSEGUIR:
+		_tempo_sacando = 0.45
+		sprite.speed_scale = 1.0
+		sprite.play(&"sacar")
+	_som_sacar.play()
 
 
 func _ao_iniciar_luta() -> void:
 	tempo_ate_ataque = cooldown_ataque * 0.5
 	_mudar_estado(Estado.PERSEGUIR)
+
+
+func _sortear_strafe() -> void:
+	sentido_strafe = 1.0 if randf() < 0.5 else -1.0
+	tempo_ate_troca_strafe = randf_range(intervalo_troca_strafe.x, intervalo_troca_strafe.y)
 
 
 func _processar_estado(delta: float) -> void:
@@ -184,22 +176,20 @@ func _mudar_estado(novo: Estado) -> void:
 			_olhar_para_direcao(_direcao_avanco)
 			_iniciar_telegrafo()
 			sprite.speed_scale = 1.0
-			sprite.play(&"parado")
 			_linha_facada.visible = true
-			peixeira.rotation = deg_to_rad(-70)
+			sprite.play(&"faca_preparar")
 		Estado.AVANCO:
 			_parar_telegrafo()
 			_linha_facada.visible = false
 			_avancos_restantes -= 1
-			peixeira.rotation = deg_to_rad(10)
-			sprite.play(&"andar")
-			sprite.speed_scale = 2.5
+			sprite.speed_scale = 1.0
+			sprite.play(&"faca_golpe")
 			_criar_golpe()
-			_efeito_corte()
 		Estado.RECUPERAR:
 			_remover_golpe()
 			_linha_facada.visible = false
-			peixeira.rotation = deg_to_rad(-30)
+			if sprite.animation in [&"faca_golpe", &"faca_preparar"]:
+				sprite.play(&"faca_parado")
 			# Visual levemente "cansado" para indicar a janela de punição
 			visual.modulate = Color(0.75, 0.75, 0.9)
 			# Se ainda estiver no meio do tiro, baixa a arma quando ele terminar
@@ -208,6 +198,11 @@ func _mudar_estado(novo: Estado) -> void:
 
 
 func _processar_perseguir(delta: float) -> void:
+	if _tempo_sacando > 0.0:
+		_tempo_sacando -= delta
+		_frear(delta, aceleracao * 2.0)
+		_olhar_para_alvo()
+		return
 	var para_alvo := alvo.global_position - global_position
 	var distancia := para_alvo.length()
 	var dir := para_alvo / maxf(distancia, 0.001)
@@ -286,30 +281,6 @@ func _remover_golpe() -> void:
 	_golpe = null
 
 
-## Rastro branco do corte acompanhando o avanço.
-func _efeito_corte() -> void:
-	var corte := Line2D.new()
-	corte.width = 14.0
-	corte.default_color = Color(1, 0.95, 0.9, 0.8)
-	corte.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	corte.end_cap_mode = Line2D.LINE_CAP_ROUND
-	var lado := _direcao_avanco.orthogonal()
-	var pts := PackedVector2Array()
-	for i in 7:
-		var a := lerpf(-1.0, 1.0, i / 6.0)
-		pts.append(CENTRO_CORPO + _direcao_avanco * (60.0 - absf(a) * 30.0) + lado * a * 70.0)
-	corte.points = pts
-	add_child(corte)
-	var t := create_tween()
-	t.tween_property(corte, "modulate:a", 0.0, 0.3)
-	t.tween_callback(corte.queue_free)
-
-
-func _sortear_strafe() -> void:
-	sentido_strafe = 1.0 if randf() < 0.5 else -1.0
-	tempo_ate_troca_strafe = randf_range(intervalo_troca_strafe.x, intervalo_troca_strafe.y)
-
-
 #------------------------------------------------------------------
 #                      ATAQUES
 #-----------------------------------------------------------------
@@ -346,7 +317,6 @@ func _ao_morrer() -> void:
 	_remover_golpe()
 	_linha_facada.visible = false
 	# A peixeira cai no chão: quem cria o item é a fase
-	peixeira.visible = false
 
 
 ## Onde a peixeira cai quando ele morre (posição global).
@@ -365,12 +335,16 @@ func _atualizar_animacao_movimento() -> void:
 		return
 	var rapidez := velocity.length()
 	# Histerese: evita alternar andar/parado quando ele só muda de lado
-	var limite := 6.0 if sprite.animation == &"andar" else 20.0
+	var limite := 6.0 if sprite.animation in [&"andar", &"faca_andar"] else 20.0
+	if _tempo_sacando > 0.0:
+		return
+	var andar := &"faca_andar" if com_peixeira else &"andar"
+	var parado := &"faca_parado" if com_peixeira else &"parado"
 	if rapidez > limite:
-		_tocar(&"andar")
+		_tocar(andar)
 		sprite.speed_scale = clampf(rapidez / velocidade_movimento, 0.5, 1.3)
 	else:
-		_tocar(&"parado")
+		_tocar(parado)
 		sprite.speed_scale = 1.0
 
 
@@ -382,4 +356,11 @@ func _ao_terminar_animacao() -> void:
 			# Entre rajadas, segura a pose de mira (último quadro)
 		&"baixar":
 			if estado == Estado.RECUPERAR:
-				sprite.play(&"parado")
+				# Na fase 2, depois de atirar, guarda o bacamarte e volta à peixeira
+				sprite.play(&"sacar" if com_peixeira else &"parado")
+		&"sacar":
+			if estado in [Estado.RECUPERAR, Estado.PERSEGUIR]:
+				sprite.play(&"faca_parado")
+		&"faca_golpe":
+			if estado == Estado.RECUPERAR:
+				sprite.play(&"faca_parado")

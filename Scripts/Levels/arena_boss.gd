@@ -34,6 +34,16 @@ signal fase_concluida
 @export_multiline var texto_peixeira: String = ""
 @export_multiline var controles_peixeira: String = ""
 
+@export_group("Saída depois da vitória")
+## Depois da vitória o jogador anda até ponto_saida (seguindo uma fumaça que
+## vem de cima) em vez de a fase escurecer sozinha.
+@export var seguir_fumaca: bool = false
+@export var ponto_saida: Vector2 = Vector2(832, 40)
+@export var raio_saida: float = 130.0
+## Camada de tiles da porteira que se abre e as células a apagar.
+@export var porteira: TileMapLayer
+@export var celulas_porteira: Array[Vector2i] = []
+
 @export_group("Próxima fase")
 ## Cena carregada depois que o boss é derrotado.
 @export_file("*.tscn") var proxima_cena: String = ""
@@ -305,9 +315,118 @@ func _largar_peixeira() -> void:
 	if controles_peixeira != "":
 		corpo += "\n\n" + controles_peixeira
 	await _mostrar_cartao([[titulo_peixeira, 56, COR_GRANDE]], corpo, "pressione qualquer tecla para seguir")
-	await _escurecer(0.6)
+	if seguir_fumaca:
+		await _seguir_fumaca()
+	else:
+		await _escurecer(0.6)
 	if proxima_cena != "":
 		get_tree().change_scene_to_file(proxima_cena)
+
+
+#------------------------------------------------------------------
+#                      SEGUIR A FUMAÇA
+#------------------------------------------------------------------
+
+## A porteira se abre, uma fumaça desce do norte e o Lampião anda até a
+## saída. Quando chega lá, a fase escurece.
+func _seguir_fumaca() -> void:
+	_criar_fumaca()
+	if porteira:
+		for c in celulas_porteira:
+			porteira.erase_cell(c)
+	var clarear := create_tween()
+	clarear.tween_property(_cortina, "color:a", 0.0, 0.6)
+	await clarear.finished
+	_cortina.visible = false
+	_congelar(false)
+	_pausa.habilitado = true
+	_mostrar("SIGA A FUMAÇA", Color(0.85, 0.8, 0.72))
+	get_tree().create_timer(3.5).timeout.connect(func():
+		create_tween().tween_property(mensagem, "modulate:a", 0.0, 0.8))
+	while jogador.global_position.distance_to(ponto_saida) > raio_saida:
+		await get_tree().physics_frame
+	_pausa.habilitado = false
+	_congelar(true)
+	await _escurecer(1.0)
+
+
+func _criar_fumaca() -> void:
+	var raiz := Node2D.new()
+	raiz.name = "FumacaDoNorte"
+	raiz.z_index = 4
+	add_child(raiz)
+
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 1))
+	grad.set_color(1, Color(1, 1, 1, 0))
+	var bolha := GradientTexture2D.new()
+	bolha.gradient = grad
+	bolha.fill = GradientTexture2D.FILL_RADIAL
+	bolha.fill_from = Vector2(0.5, 0.5)
+	bolha.fill_to = Vector2(1.0, 0.5)
+	bolha.width = 64
+	bolha.height = 64
+
+	var rampa := Gradient.new()
+	rampa.offsets = PackedFloat32Array([0.0, 0.2, 0.7, 1.0])
+	# Fumaça escura: aparece bem sobre a estrada de terra clara
+	rampa.colors = PackedColorArray([Color(0.2, 0.18, 0.18, 0.0), Color(0.24, 0.22, 0.22, 0.85),
+		Color(0.3, 0.28, 0.28, 0.6), Color(0.35, 0.33, 0.33, 0.0)])
+
+	# Coluna de fumaça na borda de cima (o fogo está lá para o norte)
+	var coluna := CPUParticles2D.new()
+	coluna.texture = bolha
+	coluna.position = ponto_saida + Vector2(0, -30)
+	coluna.amount = 60
+	coluna.lifetime = 5.0
+	coluna.preprocess = 5.0
+	coluna.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	coluna.emission_rect_extents = Vector2(110, 20)
+	coluna.direction = Vector2(0.3, -1)
+	coluna.spread = 25.0
+	coluna.gravity = Vector2(12, -6)
+	coluna.initial_velocity_min = 10.0
+	coluna.initial_velocity_max = 30.0
+	coluna.scale_amount_min = 3.0
+	coluna.scale_amount_max = 6.0
+	coluna.color_ramp = rampa
+	raiz.add_child(coluna)
+
+	# Fiapos que descem pela estrada até o jogador, mostrando o caminho
+	var fiapos := CPUParticles2D.new()
+	fiapos.texture = bolha
+	fiapos.position = ponto_saida + Vector2(0, 40)
+	fiapos.amount = 45
+	fiapos.lifetime = 9.0
+	fiapos.preprocess = 9.0
+	fiapos.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	fiapos.emission_rect_extents = Vector2(60, 10)
+	fiapos.direction = Vector2(0, 1)
+	fiapos.spread = 8.0
+	fiapos.gravity = Vector2.ZERO
+	fiapos.initial_velocity_min = 70.0
+	fiapos.initial_velocity_max = 110.0
+	fiapos.scale_amount_min = 1.6
+	fiapos.scale_amount_max = 3.0
+	fiapos.color_ramp = rampa
+	raiz.add_child(fiapos)
+
+	# Brilho alaranjado lá longe: o campo pegando fogo
+	var luz := PointLight2D.new()
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	luz.texture = tex
+	luz.position = ponto_saida + Vector2(0, -40)
+	luz.color = Color(1.0, 0.45, 0.15)
+	luz.energy = 0.0
+	luz.texture_scale = 5.0
+	raiz.add_child(luz)
+	create_tween().tween_property(luz, "energy", 1.1, 2.0)
 
 
 func _mostrar(texto: String, cor: Color) -> void:

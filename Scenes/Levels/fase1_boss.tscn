@@ -20,7 +20,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="Fase1Boss" type="Node2D" node_paths=PackedStringArray("jogador", "boss", "camera")]
+[node name="Fase1Boss" type="Node2D" node_paths=PackedStringArray("jogador", "boss", "camera", "porteira")]
 y_sort_enabled = true
 script = ExtResource("1_fase")
 jogador = NodePath("PlayerCharacter")
@@ -33,6 +33,10 @@ lenda = "Na encruzilhada, onde as cruzes marcam quem morreu de morte matada, o p
 boss_deixa_peixeira = true
 texto_peixeira = "Forjada do lado de lá, ela corta o que bala não corta. Agora é de Lampião."
 controles_peixeira = "ESPAÇO — golpe de peixeira.  Aperte bem no instante em que o ataque vai te acertar para APARAR."
+seguir_fumaca = true
+ponto_saida = Vector2(832, 48)
+porteira = NodePath("Mapa/Cercas")
+celulas_porteira = Array[Vector2i]([Vector2i(12, 0), Vector2i(13, 0)])
 proxima_cena = "res://Scenes/Levels/fase2_boss.tscn"
 
 [node name="Mapa" parent="." instance=ExtResource("2_level")]

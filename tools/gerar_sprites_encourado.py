@@ -168,6 +168,74 @@ def braco_e_arma(d, pose, bob, recuo=0):
     return (43 + r, 23)
 
 
+def rifle_nas_costas(d, bob):
+    """Bacamarte pendurado nas costas (fase da peixeira): atrás do corpo."""
+    y = bob
+    d.line([(13, 17 + y), (20, 33 + y)], fill=M0, width=2)  # cano para cima
+    d.line([(14, 17 + y), (20, 31 + y)], fill=M1)
+    d.line([(20, 33 + y), (23, 37 + y)], fill=W1, width=2)  # coronha embaixo
+    d.line([(15, 22 + y), (24, 30 + y)], fill=L0)  # bandoleira
+
+
+# Mesmo modelo da peixeira do jogador (Assets/Player/SlashEffect): lâmina
+# branca de 2 px com detalhe azul-escuro no cabo; o contorno preto vem depois.
+FACA_LAMINA = (255, 255, 255, 255)
+FACA_CABO = (0, 82, 128, 255)
+
+
+def faca(d, cabo, ponta, brilho=False):
+    """Peixeira no modelo da do jogador. cabo/ponta: (x, y); ~9 px."""
+    (x0, y0), (x1, y1) = cabo, ponta
+    dx, dy = x1 - x0, y1 - y0
+    n = max(abs(dx), abs(dy))
+    # espessura de 2 px: segunda linha deslocada para "baixo" da lâmina
+    ox, oy = (0, 1) if abs(dx) >= abs(dy) else (1, 0)
+    for i in range(n + 1):
+        x = round(x0 + dx * i / n)
+        yy = round(y0 + dy * i / n)
+        cor = FACA_CABO if i <= 1 else FACA_LAMINA
+        px(d, x, yy, cor)
+        if i < n:  # a ponta fica com 1 px
+            px(d, x + ox, yy + oy, cor)
+
+
+def braco_e_faca(d, pose, bob):
+    """Braço da frente segurando a peixeira.
+    pose: 'guarda' (faca baixa, à frente), 'erguida' (preparando o golpe),
+    'golpe' (braço esticado), 'sacando' (mão no cinto)."""
+    y = bob
+    if pose == "sacando":
+        rect(d, 23, 25 + y, 25, 31 + y, L2)
+        rect(d, 23, 31 + y, 25, 32 + y, S1)
+        faca(d, (24, 33 + y), (24, 29 + y))
+        return
+    if pose == "guarda":
+        rect(d, 23, 25 + y, 25, 30 + y, L2)
+        rect(d, 25, 29 + y, 27, 31 + y, S1)
+        faca(d, (26, 31 + y), (33, 27 + y))
+        return
+    if pose == "erguida":
+        # braço puxado para trás, na altura do ombro, pronto para a estocada
+        rect(d, 14, 24 + y, 20, 26 + y, L2)
+        rect(d, 12, 23 + y, 14, 26 + y, S1)
+        faca(d, (13, 24 + y), (9, 17 + y), brilho=True)
+        return
+    # golpe: braço esticado para a frente, lâmina na horizontal
+    rect(d, 24, 25 + y, 31, 27 + y, L2)
+    rect(d, 31, 25 + y, 33, 27 + y, S1)
+    faca(d, (32, 26 + y), (41, 26 + y), brilho=True)
+
+
+def rastro_golpe(d, forte):
+    """Corte em crescente branco sólido, como o efeito do golpe do jogador."""
+    meia = Image.new("1", (F, F), 0)
+    md = ImageDraw.Draw(meia)
+    md.ellipse((22, 12, 46, 40), fill=1)
+    md.ellipse((20 if forte else 18, 14, 42 if forte else 43, 38), fill=0)
+    md.rectangle((0, 0, 33, F), fill=0)  # só a metade da frente
+    d.bitmap((0, 0), meia, fill=FACA_LAMINA)
+
+
 def clarao(d, boca, tam):
     x, y = boca
     if tam >= 2:
@@ -187,17 +255,26 @@ def fumaca(d, boca, passo):
 
 # ---------------------------------------------------------------- quadros
 def quadro(bob=0, aba=0, pernas=(0, 0, 0, 0), pose="quadril", recuo=0,
-           tiro=0, fumo=-1, olho_brilha=False):
-    """pernas = (desloc_tras, alto_tras, desloc_frente, alto_frente)"""
+           tiro=0, fumo=-1, olho_brilha=False, faca_pose=None, rastro=0):
+    """pernas = (desloc_tras, alto_tras, desloc_frente, alto_frente)
+    faca_pose: se dado, ele está com a peixeira (bacamarte nas costas)."""
     img = Image.new("RGBA", (F, F), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+    if faca_pose:
+        rifle_nas_costas(d, bob)
     capa(d, bob, aba)
     perna(d, 19 + pernas[0], pernas[1], P0, L0)
     perna(d, 23 + pernas[2], pernas[3], P1, L1)
     corpo(d, bob)
     cabeca(d, bob, olho_brilha)
     chapeu(d, bob)
-    boca = braco_e_arma(d, pose, bob, recuo)
+    boca = (0, 0)
+    if faca_pose:
+        braco_e_faca(d, faca_pose, bob)
+        if rastro:
+            rastro_golpe(d, rastro >= 2)
+    else:
+        boca = braco_e_arma(d, pose, bob, recuo)
     img = contorno(img)
     d = ImageDraw.Draw(img)
     if tiro:
@@ -214,6 +291,12 @@ ANIMACOES = {
     "mirar": (8, False),
     "atirar": (14, False),
     "baixar": (8, False),
+    # Fase 2: bacamarte nas costas e peixeira na mão
+    "sacar": (8, False),
+    "faca_parado": (5, True),
+    "faca_andar": (10, True),
+    "faca_preparar": (6, False),
+    "faca_golpe": (16, False),
 }
 _tiras = {}
 
@@ -252,6 +335,31 @@ def main():
     tira("baixar", [
         quadro(pose="erguendo", aba=1),
         quadro(pose="quadril", aba=0),
+    ])
+    # Sacar: guarda o bacamarte nas costas e puxa a peixeira do cinto
+    tira("sacar", [
+        quadro(pose="erguendo", aba=1),
+        quadro(faca_pose="sacando", aba=1),
+        quadro(faca_pose="guarda", aba=2, olho_brilha=True),
+    ])
+    tira("faca_parado", [
+        quadro(faca_pose="guarda", bob=0, aba=0),
+        quadro(faca_pose="guarda", bob=0, aba=1),
+        quadro(faca_pose="guarda", bob=1, aba=1),
+        quadro(faca_pose="guarda", bob=1, aba=0),
+    ])
+    tira("faca_andar", [quadro(faca_pose="guarda", bob=b, aba=a, pernas=p)
+                        for p, b, a in zip(passos, bobs, abas)])
+    # Preparar: ergue a peixeira (o olho brilha: aviso do avanço)
+    tira("faca_preparar", [
+        quadro(faca_pose="guarda", aba=1, pernas=(-1, 0, 2, 0)),
+        quadro(faca_pose="erguida", aba=2, pernas=(-2, 0, 3, 0), olho_brilha=True),
+    ])
+    # Golpe: estocada para a frente com rastro do corte
+    tira("faca_golpe", [
+        quadro(faca_pose="golpe", aba=3, pernas=(-3, 0, 4, 0), rastro=2, olho_brilha=True),
+        quadro(faca_pose="golpe", aba=3, pernas=(-3, 0, 4, 0), rastro=1),
+        quadro(faca_pose="guarda", aba=2, pernas=(-1, 0, 2, 0)),
     ])
     pixel_art.gerar_spriteframes(FRAMES, [
         {"nome": n, "png": _tiras[n][0], "quadros": _tiras[n][1], "largura": F, "altura": F,
