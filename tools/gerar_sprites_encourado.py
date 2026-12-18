@@ -184,7 +184,8 @@ FACA_CABO = (0, 82, 128, 255)
 
 
 def faca(d, cabo, ponta, brilho=False):
-    """Peixeira no modelo da do jogador. cabo/ponta: (x, y); ~9 px."""
+    """Peixeira no modelo da do jogador. cabo/ponta: (x, y); ~14 px:
+    uma peixeira longa, de dar medo, mas ainda na escala do corpo."""
     (x0, y0), (x1, y1) = cabo, ponta
     dx, dy = x1 - x0, y1 - y0
     n = max(abs(dx), abs(dy))
@@ -193,7 +194,7 @@ def faca(d, cabo, ponta, brilho=False):
     for i in range(n + 1):
         x = round(x0 + dx * i / n)
         yy = round(y0 + dy * i / n)
-        cor = FACA_CABO if i <= 1 else FACA_LAMINA
+        cor = FACA_CABO if i <= 2 else FACA_LAMINA
         px(d, x, yy, cor)
         if i < n:  # a ponta fica com 1 px
             px(d, x + ox, yy + oy, cor)
@@ -207,23 +208,23 @@ def braco_e_faca(d, pose, bob):
     if pose == "sacando":
         rect(d, 23, 25 + y, 25, 31 + y, L2)
         rect(d, 23, 31 + y, 25, 32 + y, S1)
-        faca(d, (24, 33 + y), (24, 29 + y))
+        faca(d, (24, 35 + y), (24, 27 + y))
         return
     if pose == "guarda":
         rect(d, 23, 25 + y, 25, 30 + y, L2)
         rect(d, 25, 29 + y, 27, 31 + y, S1)
-        faca(d, (26, 31 + y), (33, 27 + y))
+        faca(d, (26, 31 + y), (39, 24 + y))
         return
     if pose == "erguida":
         # braço puxado para trás, na altura do ombro, pronto para a estocada
         rect(d, 14, 24 + y, 20, 26 + y, L2)
         rect(d, 12, 23 + y, 14, 26 + y, S1)
-        faca(d, (13, 24 + y), (9, 17 + y), brilho=True)
+        faca(d, (13, 24 + y), (6, 11 + y), brilho=True)
         return
     # golpe: braço esticado para a frente, lâmina na horizontal
     rect(d, 24, 25 + y, 31, 27 + y, L2)
     rect(d, 31, 25 + y, 33, 27 + y, S1)
-    faca(d, (32, 26 + y), (41, 26 + y), brilho=True)
+    faca(d, (32, 26 + y), (46, 26 + y), brilho=True)
 
 
 def rastro_golpe(d, forte):

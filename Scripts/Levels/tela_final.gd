@@ -9,7 +9,13 @@ const FONTE := preload("res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.t
 var _pode_sair: bool = false
 
 
+var _ambiente: AmbienteHistoria
+
+
 func _ready() -> void:
+	_ambiente = AmbienteHistoria.new()
+	add_child(_ambiente)
+	_ambiente.tocar(2.0)
 	var fundo := ColorRect.new()
 	fundo.color = Color(0.03, 0.02, 0.02)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -42,6 +48,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
 		_pode_sair = false
+		_ambiente.parar(0.6)
 		var t := create_tween()
 		t.tween_property(self, "modulate:a", 0.0, 0.6)
 		await t.finished

@@ -43,6 +43,8 @@ signal fase_concluida
 ## Camada de tiles da porteira que se abre e as células a apagar.
 @export var porteira: TileMapLayer
 @export var celulas_porteira: Array[Vector2i] = []
+## Frase mostrada quando a fumaça aparece.
+@export var texto_fumaca: String = "Um forte cheiro de fumaça paira no ar..."
 
 @export_group("Próxima fase")
 ## Cena carregada depois que o boss é derrotado.
@@ -79,6 +81,7 @@ var _cartao_aceita_tecla: bool = false
 var _tecla_no_cartao: bool = false
 var _pausa: MenuPausa
 var _peixeira_pega: bool = false
+var _ambiente: AmbienteHistoria
 
 
 func _ready() -> void:
@@ -96,6 +99,8 @@ func _ready() -> void:
 	add_child(_pausa)
 	_pausa.reiniciar_pedido.connect(func(): get_tree().reload_current_scene())
 	_pausa.menu_pedido.connect(_voltar_ao_menu)
+	_ambiente = AmbienteHistoria.new()
+	add_child(_ambiente)
 	_criar_cortina()
 	_abrir_fase()
 
@@ -171,6 +176,7 @@ func _mostrar_cartao(linhas: Array, texto: String, dica: String) -> void:
 
 	_cartao.visible = true
 	_cartao.modulate.a = 0.0
+	_ambiente.tocar()
 	_tecla_no_cartao = false
 	_cartao_aceita_tecla = false
 	var entrar := create_tween()
@@ -181,6 +187,7 @@ func _mostrar_cartao(linhas: Array, texto: String, dica: String) -> void:
 	while not _tecla_no_cartao:
 		await get_tree().process_frame
 	_cartao_aceita_tecla = false
+	_ambiente.parar(0.8)
 	var sair := create_tween()
 	sair.tween_property(_cartao, "modulate:a", 0.0, 0.4)
 	await sair.finished
@@ -340,9 +347,9 @@ func _seguir_fumaca() -> void:
 	_cortina.visible = false
 	_congelar(false)
 	_pausa.habilitado = true
-	_mostrar("SIGA A FUMAÇA", Color(0.85, 0.8, 0.72))
-	get_tree().create_timer(3.5).timeout.connect(func():
-		create_tween().tween_property(mensagem, "modulate:a", 0.0, 0.8))
+	_mostrar(texto_fumaca, Color(0.86, 0.82, 0.74), 40)
+	get_tree().create_timer(4.5).timeout.connect(func():
+		create_tween().tween_property(mensagem, "modulate:a", 0.0, 1.2))
 	while jogador.global_position.distance_to(ponto_saida) > raio_saida:
 		await get_tree().physics_frame
 	_pausa.habilitado = false
@@ -429,9 +436,10 @@ func _criar_fumaca() -> void:
 	create_tween().tween_property(luz, "energy", 1.1, 2.0)
 
 
-func _mostrar(texto: String, cor: Color) -> void:
+func _mostrar(texto: String, cor: Color, tamanho: int = 64) -> void:
 	mensagem.text = texto
 	mensagem.add_theme_color_override("font_color", cor)
+	mensagem.add_theme_font_size_override("font_size", tamanho)
 	mensagem.modulate.a = 0.0
 	mensagem.visible = true
 	create_tween().tween_property(mensagem, "modulate:a", 1.0, 0.6)

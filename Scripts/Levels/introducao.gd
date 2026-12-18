@@ -28,10 +28,14 @@ var _escrevendo: bool = false
 var _letras: float = 0.0
 var _saindo: bool = false
 var _t: float = 0.0
+var _ambiente: AmbienteHistoria
 
 
 func _ready() -> void:
 	ArenaBoss.resetar_aberturas()
+	_ambiente = AmbienteHistoria.new()
+	add_child(_ambiente)
+	_ambiente.tocar(2.0)
 	var fundo := ColorRect.new()
 	fundo.color = Color(0.03, 0.02, 0.03)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -148,12 +152,14 @@ func _mostrar_titulo() -> void:
 	t.parallel().tween_property(_cruz, "modulate:a", 0.25, 0.8)
 	t.tween_property(_titulo, "modulate:a", 1.0, 1.2)
 	t.tween_interval(1.8)
+	t.tween_callback(_ambiente.parar.bind(1.0))
 	t.tween_property(self, "modulate:a", 0.0, 1.0)
 	t.tween_callback(func(): get_tree().change_scene_to_file(PROXIMA))
 
 
 func _sair() -> void:
 	_saindo = true
+	_ambiente.parar(0.5)
 	var t := create_tween()
 	t.tween_property(self, "modulate:a", 0.0, 0.5)
 	t.tween_callback(func(): get_tree().change_scene_to_file(PROXIMA))
