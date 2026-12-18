@@ -1,6 +1,7 @@
 extends Node2D
 ## Script genérico de arena de boss (usado pelas fases 1 e 2).
-## Mostra o cartão de abertura da fase (título + lenda), reinicia a luta
+## Mostra o cartão de abertura da fase (título + lenda, até o jogador
+## apertar uma tecla), reinicia a luta
 ## quando o jogador morre, mostra uma mensagem quando o boss é derrotado,
 ## passa para a próxima fase e treme a câmera quando o boss pede.
 
@@ -19,8 +20,6 @@ signal fase_concluida
 @export var lugar: String = ""
 ## Um trecho curto da lenda do boss, mostrado na abertura.
 @export_multiline var lenda: String = ""
-## Quanto tempo o cartão fica na tela (qualquer tecla pula).
-@export var tempo_abertura: float = 4.0
 
 @export_group("Próxima fase")
 ## Cena carregada depois que o boss é derrotado.
@@ -81,10 +80,9 @@ func _abrir_fase() -> void:
 		entrar.tween_interval(0.3)
 		entrar.tween_property(_cartao, "modulate:a", 1.0, 0.8)
 		await entrar.finished
-		var t := 0.0
-		while t < tempo_abertura and not _pular_abertura:
+		# O cartão fica na tela até o jogador apertar alguma tecla.
+		while not _pular_abertura:
 			await get_tree().process_frame
-			t += get_process_delta_time()
 		var sair := create_tween()
 		sair.tween_property(_cartao, "modulate:a", 0.0, 0.4)
 		await sair.finished
@@ -152,7 +150,7 @@ func _criar_cortina() -> void:
 	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texto.custom_minimum_size = Vector2(900, 0)
 	texto.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_rotulo("pressione qualquer tecla", 18, Color(0.6, 0.55, 0.5, 0.8))
+	_rotulo("pressione qualquer tecla para começar", 20, Color(0.7, 0.64, 0.56, 0.9))
 
 
 func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
