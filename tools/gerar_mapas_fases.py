@@ -165,7 +165,7 @@ fill_to = Vector2(1, 0.5)
 """
 
 
-def gerar_prop(destino, nome, png, colisao=None, luz=None, quadros=1, fps=0, fatuo=False):
+def gerar_prop(destino, nome, png, colisao=None, luz=None, quadros=1, fps=0, fatuo=False, script=None, extra=""):
     """Cena de um objeto do cenário, com a origem no pé do objeto.
 
     colisao: (largura, altura) em px da arte, retângulo junto ao pé.
@@ -184,11 +184,18 @@ def gerar_prop(destino, nome, png, colisao=None, luz=None, quadros=1, fps=0, fat
         ext.append(f'[ext_resource type="Script" path="res://Scripts/Levels/fogo_fatuo.gd" id="4_fatuo"]')
     if colisao:
         subs.append(f'[sub_resource type="RectangleShape2D" id="Forma_base"]\nsize = {v2(*colisao)}\n')
+    if script:
+        ext.append(f'[ext_resource type="Script" path="{script}" id="5_scr"]')
 
     nos = []
     if colisao:
-        nos.append(f'[node name="{nome}" type="StaticBody2D"]\ncollision_layer = {CAMADA_COLISAO}\n'
-                   f'collision_mask = 0\nscale = Vector2(4, 4)')
+        raiz = (f'[node name="{nome}" type="StaticBody2D"]\ncollision_layer = {CAMADA_COLISAO}\n'
+                f'collision_mask = 0\nscale = Vector2(4, 4)')
+        if script:
+            raiz += '\nscript = ExtResource("5_scr")'
+        if extra:
+            raiz += "\n" + extra
+        nos.append(raiz)
     else:
         raiz = f'[node name="{nome}" type="Node2D"]\nscale = Vector2(4, 4)'
         if fatuo:

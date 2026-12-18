@@ -1,0 +1,276 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_parado.png" id="1_parado"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_trotar.png" id="2_trotar"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_galopar.png" id="3_galopar"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_preparar.png" id="4_preparar"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_coice.png" id="5_coice"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_soprar.png" id="6_soprar"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_tropecar.png" id="7_tropecar"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_caida.png" id="8_caida"]
+[ext_resource type="Texture2D" path="res://Assets/Bosses/Mula/mula_levantar.png" id="9_levantar"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_0"]
+atlas = ExtResource("1_parado")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_1"]
+atlas = ExtResource("1_parado")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_2"]
+atlas = ExtResource("1_parado")
+region = Rect2(144, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_3"]
+atlas = ExtResource("1_parado")
+region = Rect2(216, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trotar_0"]
+atlas = ExtResource("2_trotar")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trotar_1"]
+atlas = ExtResource("2_trotar")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trotar_2"]
+atlas = ExtResource("2_trotar")
+region = Rect2(144, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trotar_3"]
+atlas = ExtResource("2_trotar")
+region = Rect2(216, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trotar_4"]
+atlas = ExtResource("2_trotar")
+region = Rect2(288, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trotar_5"]
+atlas = ExtResource("2_trotar")
+region = Rect2(360, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_galopar_0"]
+atlas = ExtResource("3_galopar")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_galopar_1"]
+atlas = ExtResource("3_galopar")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_galopar_2"]
+atlas = ExtResource("3_galopar")
+region = Rect2(144, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_galopar_3"]
+atlas = ExtResource("3_galopar")
+region = Rect2(216, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_preparar_0"]
+atlas = ExtResource("4_preparar")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_preparar_1"]
+atlas = ExtResource("4_preparar")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coice_0"]
+atlas = ExtResource("5_coice")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coice_1"]
+atlas = ExtResource("5_coice")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coice_2"]
+atlas = ExtResource("5_coice")
+region = Rect2(144, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coice_3"]
+atlas = ExtResource("5_coice")
+region = Rect2(216, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_soprar_0"]
+atlas = ExtResource("6_soprar")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_soprar_1"]
+atlas = ExtResource("6_soprar")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_soprar_2"]
+atlas = ExtResource("6_soprar")
+region = Rect2(144, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tropecar_0"]
+atlas = ExtResource("7_tropecar")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tropecar_1"]
+atlas = ExtResource("7_tropecar")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tropecar_2"]
+atlas = ExtResource("7_tropecar")
+region = Rect2(144, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_caida_0"]
+atlas = ExtResource("8_caida")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_caida_1"]
+atlas = ExtResource("8_caida")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_levantar_0"]
+atlas = ExtResource("9_levantar")
+region = Rect2(0, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_levantar_1"]
+atlas = ExtResource("9_levantar")
+region = Rect2(72, 0, 72, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_levantar_2"]
+atlas = ExtResource("9_levantar")
+region = Rect2(144, 0, 72, 56)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parado_3")
+}],
+"loop": true,
+"name": &"parado",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trotar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trotar_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trotar_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trotar_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trotar_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trotar_5")
+}],
+"loop": true,
+"name": &"trotar",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_galopar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_galopar_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_galopar_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_galopar_3")
+}],
+"loop": true,
+"name": &"galopar",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_preparar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_preparar_1")
+}],
+"loop": true,
+"name": &"preparar",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_coice_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_coice_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_coice_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_coice_3")
+}],
+"loop": false,
+"name": &"coice",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_soprar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_soprar_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_soprar_2")
+}],
+"loop": true,
+"name": &"soprar",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tropecar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tropecar_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tropecar_2")
+}],
+"loop": false,
+"name": &"tropecar",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_caida_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_caida_1")
+}],
+"loop": true,
+"name": &"caida",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_levantar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_levantar_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_levantar_2")
+}],
+"loop": false,
+"name": &"levantar",
+"speed": 8.0
+}]

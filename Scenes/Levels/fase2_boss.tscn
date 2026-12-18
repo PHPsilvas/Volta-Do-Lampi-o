@@ -29,7 +29,7 @@ camera = NodePath("Camera2D")
 titulo = "FASE 2"
 lugar = "O Brejo Queimado"
 lenda = "Seguindo o cheiro de fumaça, Lampião chega ao brejo. No meio do caos, gente ruim botou fogo no campo — e o Boitatá, guardião da mata, despertou furioso. Bala nenhuma fura o couro de fogo dele: só a peixeira, aparando a investida no tempo certo, abre caminho."
-proxima_cena = "res://Scenes/Levels/tela_final.tscn"
+proxima_cena = "res://Scenes/Levels/fase3_boss.tscn"
 
 [node name="Mapa" parent="." instance=ExtResource("2_level")]
 

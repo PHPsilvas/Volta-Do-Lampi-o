@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Stats" format=3]
+
+[ext_resource type="Script" uid="uid://cmcltx3323rtb" path="res://Scripts/Components/Stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+base_vida_maxima = 1
+base_defesa = 0
+base_ataque = 15
+faction = 1
+metadata/_custom_type_script = "uid://cmcltx3323rtb"

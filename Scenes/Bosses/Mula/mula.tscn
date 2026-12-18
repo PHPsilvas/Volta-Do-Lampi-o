@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/mula.gd" id="1_boss"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Mula/mula_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://Scenes/Bosses/Mula/fogo_mula_stats.tres" id="3_fogo"]
+[ext_resource type="PackedScene" path="res://Scenes/Hazards/rastro_fogo.tscn" id="4_rastro"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Bosses/Mula/mula_frames.tres" id="5_frames"]
+[ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="6_hurt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_corpo"]
+size = Vector2(130, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(150, 130)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_galope"]
+radius = 80.0
+
+[node name="Mula" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 9
+motion_mode = 1
+script = ExtResource("1_boss")
+nome_boss = "A Mula sem Cabeça"
+stats = ExtResource("2_stats")
+forma_hitbox_galope = SubResource("CircleShape2D_galope")
+cena_rastro_fogo = ExtResource("4_rastro")
+stats_fogo = ExtResource("3_fogo")
+
+[node name="LinhaAviso" type="Line2D" parent="."]
+visible = false
+z_index = -1
+width = 48.0
+default_color = Color(1, 0.25, 0.1, 0.3)
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -104)
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("5_frames")
+animation = &"parado"
+autoplay = "parado"
+
+[node name="Freio" type="Marker2D" parent="Visual"]
+position = Vector2(92, -144)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_corpo")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+script = ExtResource("6_hurt")
+metadata/_custom_type_script = "uid://1v7jh7a7102d"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(-4, -80)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="Alerta" type="Label" parent="."]
+offset_left = -20.0
+offset_top = -250.0
+offset_right = 20.0
+offset_bottom = -202.0
+theme_override_colors/font_color = Color(1, 0.2, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "!"
+horizontal_alignment = 1

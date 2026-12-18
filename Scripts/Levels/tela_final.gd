@@ -4,7 +4,7 @@ extends Control
 const MENU := "res://Scenes/Menu/main_menu.tscn"
 const FONTE := preload("res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.ttf")
 
-@export_multiline var texto: String = "O Encourado voltou pra cova e o Boitatá se recolheu ao brejo.\n\nMas quem mexeu com as almas dos finados ainda anda solto, e o sertão segue cheio de lendas acordadas.\n\nLampião ainda não encontrou o seu descanso."
+@export_multiline var texto: String = "O Encourado voltou pra cova, o Boitatá se recolheu ao brejo e, com o freio de ferro arrancado, a Mula sem Cabeça voltou a ser gente.\n\nMas quem mexeu com as almas dos finados ainda anda solto, e o sertão segue cheio de lendas acordadas.\n\nLampião ainda não encontrou o seu descanso."
 
 var _pode_sair: bool = false
 

@@ -32,5 +32,10 @@ func has_hit(damage: float, aparar: bool = false, origem: Hitbox = null) -> bool
 		if owner.has_method("aparado") and aparar:
 			owner.aparado()
 		return true
+	# Alguns chefes levam dano extra em certos momentos (ex.: a Mula caída
+	# com o freio exposto)
+	var mult = owner.get("multiplicador_dano_recebido")
+	if mult != null:
+		damage *= float(mult)
 	owner_stats.vida -= damage
 	return true

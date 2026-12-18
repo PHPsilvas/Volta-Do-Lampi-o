@@ -341,3 +341,44 @@ Menu ─ JOGAR ─► introducao.tscn (5 quadros + título; ESC pula)
 | `project.godot` | Rolagem (`roll`) mudou de `R` para `Shift`. |
 | Textos | Depois do Encourado: "Um forte cheiro de fumaça paira no ar..." (export `texto_fumaca`). |
 | Encourado, fase 2: **as luzes se apagam** | Ao chegar em 50% de vida, as velas e lamparinas do mapa se apagam uma a uma (das mais perto do Encourado às mais longe) e a noite escurece (`arena_boss.gd`, grupo "Escuridão": `apagar_luzes_na_fase_2`, `cor_escuridao`). Só sobram o lampião do jogador (um pouco mais forte) e os olhos vermelhos do Encourado (`olhos_no_escuro()`); vento e coruja tocam baixinho por baixo da música. Balas, aviso da facada e o "!" usam `material_sem_sombra.tres` (luz "unshaded") para continuarem visíveis no escuro. Quando ele morre, as luzes reacendem. |
+
+---
+
+# Parte 5 — v3: Fase 3, A Mula sem Cabeça
+
+Depois do Boitatá vem a **Fase 3 — A Capela da Vila** (`Scenes/Levels/fase3_boss.tscn`). O fim do jogo passa a ser depois dela.
+
+## A ideia: a luta anda no ritmo do sino
+O sino da capela (`Scripts/Levels/Fase3/sino_capela.gd`) começa a badalar quando a luta começa. **Cada badalada é um ataque da Mula**: ela só começa um galope ou uma volta de fogo na badalada (`_on_badalada` em `mula.gd`). O jogador aprende a ouvir o sino e se preparar.
+
+## Ataques (`Scripts/Bosses/mula.gd`)
+| Ataque | Quando | Interação com o cenário |
+|---|---|---|
+| Galope | badaladas 1 e 2 de cada 3 (linha vermelha avisa a direção) | atropela e põe fogo nos fardos/bancos; derruba as colunas |
+| Volta de fogo | a cada 3ª badalada | corre em círculo em volta do jogador e deixa um anel de fogo; incendeia o que estiver no caminho |
+| Coice | jogador colado atrás dela | derruba colunas perto |
+
+- **Aparar o galope** (espaço na hora certa) faz a Mula **tropeçar**: fica caída 3 s, o freio de ferro brilha e ela leva **dano em dobro** (`multiplicador_dano_recebido`, lido no `Hurtbox.gd`).
+- Durante o galope ela é invulnerável: o jeito de abrir a defesa é o aparo.
+
+## Cenário interativo (`Scripts/Levels/Fase3/`)
+- `queimavel.gd` — fardos e bancos: pegam fogo, queimam 6 s, dão dano e **espalham o fogo** para os vizinhos; depois viram carvão e deixam de bloquear.
+- `derrubavel.gd` — colunas: tombam no chão e viram obstáculo baixo.
+- `destroco.gd` — pedaço do telhado: sombra de aviso (0,9 s), cai, dá dano e deixa entulho por 9 s.
+
+## Fase 2 da Mula (50% da vida) — `arena_capela.gd`
+- A capela **pega fogo** (focos no telhado e na torre, fumaça) e a noite fica avermelhada.
+- O **sino despenca** da torre no meio do largo (vira obstáculo) e passa a badalar **mais rápido** (2,6 s → 1,7 s).
+- A cada badalada caem **destroços em chamas** perto do jogador.
+- O galope **ricocheteia** uma vez na parede e deixa um rastro de fogo; o preparo do galope fica mais curto.
+- Na vitória o sino para.
+
+## Números (onde mudar)
+- Vida/ataque/defesa: `Scenes/Bosses/Mula/mula_stats.tres` (260 de vida).
+- Ritmo do sino: `intervalo_fase_1` / `intervalo_fase_2` no nó `ArenaCapela` da cena da fase.
+- Velocidade do galope, tempo caída, distância do coice etc.: exports do nó `Mula` (`mula.gd`).
+
+## Arquivos gerados por script
+- Sprites da Mula: `tools/gerar_sprites_mula.py`
+- Mapa, objetos e tileset da Fase 3: `tools/gerar_fase3.py`
+- Sons (sino, desabamento, galope, sopro de fogo): `tools/gerar_sons_fase3.py`
