@@ -34,6 +34,7 @@ const FONTE := preload("res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.t
 static var _abertura_vista: String = ""
 
 @onready var mensagem: Label = $Mensagens/Texto
+@onready var boss_fight_sound: AudioStreamPlayer = get_node_or_null("BossFightSound")
 
 var _terminou: bool = false
 var _tween_tremor: Tween
@@ -47,6 +48,7 @@ func _ready() -> void:
 	if jogador:
 		jogador.stats.vida_zerada.connect(_on_jogador_morreu)
 	if boss:
+		boss.luta_iniciada.connect(_on_luta_iniciada)
 		boss.boss_derrotado.connect(_on_boss_derrotado)
 		boss.pediu_tremor.connect(tremer_camera)
 	_criar_cortina()
@@ -63,6 +65,11 @@ func tremer_camera(intensidade: float) -> void:
 		var forca := intensidade * (1.0 - i / 6.0)
 		_tween_tremor.tween_property(camera, "offset", Vector2(randf_range(-forca, forca), randf_range(-forca, forca)), 0.04)
 	_tween_tremor.tween_property(camera, "offset", Vector2.ZERO, 0.05)
+
+
+func _on_luta_iniciada() -> void:
+	if boss_fight_sound and boss_fight_sound.stream and not boss_fight_sound.playing:
+		boss_fight_sound.play()
 
 
 #------------------------------------------------------------------

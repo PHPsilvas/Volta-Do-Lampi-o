@@ -58,6 +58,7 @@ var playback : AnimationNodeStateMachinePlayback
 @export var animation_tree: AnimationTree
 @onready var timer = $Timer
 @onready var sprite: Node2D = $sprites
+@onready var sword_sound: AudioStreamPlayer = get_node_or_null("SwordSound")
 
 
 var current_state: State = State.MOVE
@@ -173,6 +174,8 @@ func Parry():
 	current_state = State.PARRY
 	parry_direction = vector if vector != Vector2.ZERO else last_direction
 	playback.travel("Parry")
+	if sword_sound and sword_sound.stream:
+		sword_sound.play()
 	velocity = Vector2.ZERO
 	parry_timer = parry_duration
 	animation_tree["parameters/Parry/blend_position"] = parry_direction
