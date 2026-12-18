@@ -217,7 +217,7 @@ theme_override_colors/font_color = Color(0.91764706, 0.85882354, 0.76862746, 1)
 theme_override_font_sizes/font_size = 24
 text = "W A S D — Movimentação
 
-R — Esquiva (rolagem)
+SHIFT — Esquiva (rolagem)
 
 ESPAÇO — Peixeira (também apara a investida do Boitatá)
 

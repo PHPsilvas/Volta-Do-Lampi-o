@@ -69,7 +69,7 @@ Cenas auxiliares/protótipo existentes no repositório:
 | Ação (`InputMap`) | Tecla | Comportamento |
 |---|---|---|
 | `up` / `down` / `left` / `right` | `W` / `S` / `A` / `D` | Movimentação em 8 direções (`player_character.gd:109`). |
-| `roll` | `R` | Rolagem/esquiva com invencibilidade (`start_dash()`). |
+| `roll` | `Shift` (era `R`) | Rolagem/esquiva com invencibilidade (`start_dash()`). |
 | `Parry` | `Espaço` | Aparo com peixeira (`Parry()`), com cooldown de `3.0s` via `$Timer`. |
 | `Shoot` | `Enter` | Dispara `BulletPlayer` na direção de `Gun` (`_shoot()`). |
 | `ui_cancel` | `Esc` | Volta dos painéis de Controles/Créditos no menu (`main_menu.gd:691`). |
