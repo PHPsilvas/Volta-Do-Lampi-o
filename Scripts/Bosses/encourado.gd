@@ -66,6 +66,8 @@ var com_peixeira: bool = false
 var _tempo_sacando: float = 0.0
 var _som_sacar: AudioStreamPlayer
 var _linha_facada: Line2D
+var _olhos: Node2D
+const SEM_SOMBRA := preload("res://Scripts/Levels/material_sem_sombra.tres")
 var _golpe: Hitbox
 var _stats_faca: Stats
 var _direcao_avanco: Vector2 = Vector2.RIGHT
@@ -90,11 +92,62 @@ func _ready() -> void:
 	_linha_facada.width = 16.0
 	_linha_facada.default_color = Color(0.9, 0.1, 0.05, 0.0)
 	_linha_facada.visible = false
+	# O aviso do avanço e o "!" aparecem mesmo com as luzes apagadas
+	_linha_facada.material = SEM_SOMBRA
+	alerta.material = SEM_SOMBRA
 	add_child(_linha_facada)
+	_criar_olhos()
 	# O golpe usa uma cópia dos Stats com mais ataque
 	_stats_faca = stats.duplicate()
 	_stats_faca.base_ataque = stats.base_ataque * multiplicador_dano_faca
 	_stats_faca.faction = Stats.Factions.BOSS
+
+
+## Dois pontos vermelhos sobre os olhos do sprite, que ignoram a escuridão:
+## com as luzes apagadas, é só isso que se vê dele de longe.
+func _criar_olhos() -> void:
+	_olhos = Node2D.new()
+	_olhos.visible = false
+	_olhos.material = SEM_SOMBRA
+	visual.add_child(_olhos)
+	# pixels (25,17) e (26,17) do quadro de 48 px, escalado 4x em (8, -84)
+	for x in [12.0, 16.0]:
+		var p := ColorRect.new()
+		p.color = Color(1.0, 0.12, 0.08)
+		p.position = Vector2(x, -112)
+		p.size = Vector2(4, 4)
+		p.use_parent_material = true
+		_olhos.add_child(p)
+	var brilho := PointLight2D.new()
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 1))
+	grad.set_color(1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	brilho.texture = tex
+	brilho.color = Color(1.0, 0.1, 0.05)
+	brilho.energy = 0.9
+	brilho.texture_scale = 0.9
+	brilho.position = Vector2(16, -110)
+	_olhos.add_child(brilho)
+
+
+## Chamado pela fase quando as luzes se apagam (true) ou voltam (false).
+func olhos_no_escuro(ligar: bool) -> void:
+	_olhos.visible = ligar
+
+
+func _process(_delta: float) -> void:
+	# Os olhos acompanham o balanço do corpo (bob de 1 px) e piscam de vez em quando
+	if _olhos and _olhos.visible:
+		var quadro_baixo := sprite.frame % 4 >= 2 if sprite.animation in [&"parado", &"faca_parado"] else false
+		_olhos.position.y = 4.0 if quadro_baixo else 0.0
+		_olhos.modulate.a = 0.0 if fmod(Time.get_ticks_msec() / 1000.0, 3.7) < 0.12 else 1.0
 
 
 func _ao_mudar_fase(nova_fase: int) -> void:
@@ -317,6 +370,7 @@ func _ao_morrer() -> void:
 	_remover_golpe()
 	_linha_facada.visible = false
 	# A peixeira cai no chão: quem cria o item é a fase
+	_olhos.visible = false
 
 
 ## Onde a peixeira cai quando ele morre (posição global).

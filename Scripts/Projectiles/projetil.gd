@@ -21,8 +21,14 @@ func configurar(_atirador_stats: Stats, _direcao: Vector2, _velocidade: float = 
 		velocidade = _velocidade
 
 
+## Projéteis ignoram a escuridão da cena (CanvasModulate): continuam
+## visíveis quando as luzes se apagam.
+const SEM_SOMBRA := preload("res://Scripts/Levels/material_sem_sombra.tres")
+
+
 func _ready() -> void:
 	add_to_group("Projetil")
+	material = SEM_SOMBRA
 	rotation = direcao.angle()
 	# Paredes / objetos do mapa (camada TileMapObjects)
 	body_entered.connect(_on_body_entered)

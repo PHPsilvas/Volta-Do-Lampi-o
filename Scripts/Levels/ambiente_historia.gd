@@ -19,11 +19,11 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
-func tocar(fade: float = 1.2) -> void:
+func tocar(fade: float = 1.2, volume: float = VOLUME) -> void:
 	if not playing:
 		volume_db = -40.0
 		play(randf() * 10.0)  # começa num ponto diferente a cada vez
-	_fade_para(VOLUME, fade)
+	_fade_para(volume, fade)
 
 
 func parar(fade: float = 0.8) -> void:

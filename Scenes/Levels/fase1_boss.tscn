@@ -33,6 +33,7 @@ lenda = "Na encruzilhada, onde as cruzes marcam quem morreu de morte matada, o p
 boss_deixa_peixeira = true
 texto_peixeira = "Forjada do lado de lá, ela corta o que bala não corta. Agora é de Lampião."
 controles_peixeira = "ESPAÇO — golpe de peixeira.  Aperte bem no instante em que o ataque vai te acertar para APARAR."
+apagar_luzes_na_fase_2 = true
 seguir_fumaca = true
 ponto_saida = Vector2(832, 48)
 porteira = NodePath("Mapa/Cercas")

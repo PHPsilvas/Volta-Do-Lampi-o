@@ -1,4 +1,5 @@
 shader_type canvas_item;
+render_mode unshaded; // visível mesmo com as luzes apagadas
 
 uniform vec4 line_color : source_color = vec4(1.0, 1.0, 1.0, 1.0); // Cor (padrão: branco)
 uniform float line_thickness : hint_range(0, 10) = 1.0; // Espessura

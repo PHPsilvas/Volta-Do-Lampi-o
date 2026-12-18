@@ -34,6 +34,12 @@ signal fase_concluida
 @export_multiline var texto_peixeira: String = ""
 @export_multiline var controles_peixeira: String = ""
 
+@export_group("Escuridão")
+## Quando o boss entra na fase 2, as velas e lamparinas do mapa se apagam
+## uma a uma e só sobram a luz do Lampião e os olhos do boss.
+@export var apagar_luzes_na_fase_2: bool = false
+@export var cor_escuridao: Color = Color(0.09, 0.09, 0.15)
+
 @export_group("Saída depois da vitória")
 ## Depois da vitória o jogador anda até ponto_saida (seguindo uma fumaça que
 ## vem de cima) em vez de a fase escurecer sozinha.
@@ -82,6 +88,9 @@ var _tecla_no_cartao: bool = false
 var _pausa: MenuPausa
 var _peixeira_pega: bool = false
 var _ambiente: AmbienteHistoria
+var _luzes_apagadas: Array = [] # [luz, energia original]
+var _cor_noite: Color
+var _noite: CanvasModulate
 
 
 func _ready() -> void:
@@ -93,6 +102,7 @@ func _ready() -> void:
 		boss.luta_iniciada.connect(_on_luta_iniciada)
 		boss.boss_derrotado.connect(_on_boss_derrotado)
 		boss.pediu_tremor.connect(tremer_camera)
+		boss.fase_mudou.connect(_on_boss_mudou_fase)
 	if boss_fight_sound and boss_fight_sound.stream is AudioStreamOggVorbis:
 		boss_fight_sound.stream.loop = true
 	_pausa = MenuPausa.new()
@@ -263,6 +273,67 @@ func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
 #                      FIM DA LUTA
 #------------------------------------------------------------------
 
+#------------------------------------------------------------------
+#                      ESCURIDÃO
+#------------------------------------------------------------------
+
+func _on_boss_mudou_fase(nova_fase: int) -> void:
+	if nova_fase >= 2 and apagar_luzes_na_fase_2 and not _terminou:
+		_apagar_luzes()
+
+
+func _apagar_luzes() -> void:
+	var mapa := get_node_or_null("Mapa")
+	if mapa == null:
+		return
+	var achados := mapa.find_children("*", "CanvasModulate", true, false)
+	if achados.size() > 0:
+		_noite = achados[0]
+		_cor_noite = _noite.color
+		create_tween().tween_property(_noite, "color", cor_escuridao, 1.8)
+	# As luzes do mapa se apagam uma a uma, das mais perto do boss às mais longe
+	var luzes: Array = mapa.find_children("*", "PointLight2D", true, false)
+	luzes.sort_custom(func(a, b):
+		return a.global_position.distance_to(boss.global_position) < b.global_position.distance_to(boss.global_position))
+	var atraso := 0.0
+	for luz in luzes:
+		_luzes_apagadas.append([luz, luz.energy])
+		luz.set_process(false) # para de tremular
+		var t := create_tween()
+		t.tween_interval(atraso)
+		t.tween_property(luz, "energy", 0.0, 0.25)
+		atraso += 0.12
+	# O lampião do jogador fica um pouco mais forte (senão não dá para jogar)
+	var luz_jogador := jogador.get_node_or_null("LuzLampiao") as PointLight2D
+	if luz_jogador:
+		create_tween().tween_property(luz_jogador, "texture_scale", 1.9, 1.5)
+		create_tween().tween_property(luz_jogador, "energy", 0.95, 1.5)
+	if boss.has_method("olhos_no_escuro"):
+		boss.olhos_no_escuro(true)
+	tremer_camera(5.0)
+	# Vento e a coruja ao longe por baixo da música
+	_ambiente.tocar(2.0, -12.0)
+
+
+func _acender_luzes() -> void:
+	if _luzes_apagadas.is_empty():
+		return
+	if _noite:
+		create_tween().tween_property(_noite, "color", _cor_noite, 2.5)
+	var atraso := 0.3
+	for par in _luzes_apagadas:
+		var luz: PointLight2D = par[0]
+		if not is_instance_valid(luz):
+			continue
+		var t := create_tween()
+		t.tween_interval(atraso)
+		t.tween_property(luz, "energy", par[1], 0.4)
+		t.tween_callback(luz.set_process.bind(true))
+		atraso += 0.08
+	_luzes_apagadas.clear()
+	_ambiente.parar(2.0)
+
+
 func _on_jogador_morreu() -> void:
 	if _terminou:
 		return
@@ -282,6 +353,8 @@ func _on_boss_derrotado() -> void:
 	_terminou = true
 	_mostrar("INIMIGO ABATIDO", Color(0.95, 0.8, 0.4))
 	_parar_musica(2.5)
+	# As velas voltam a acender quando a assombração cai
+	_acender_luzes()
 	fase_concluida.emit()
 	if boss_deixa_peixeira:
 		_largar_peixeira()
