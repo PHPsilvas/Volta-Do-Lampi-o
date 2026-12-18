@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Disciplina Jogos"
-run/main_scene="uid://cp262o6p0r0jb"
+run/main_scene="uid://de85ggb5bvl6s"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -23,6 +23,10 @@ CollisionPresetRuntime="*uid://u810pt6u5apa"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="Disciplina Jogos"
 
 [editor_plugins]
 

@@ -49,6 +49,9 @@ var parry_timer: float = 0.0
 
 #hitbox
 @onready var hitbox: Area2D = $Hitbox
+@onready var hurtbox: Hurtbox = $Hurtbox
+
+
 
 #Animation
 var playback : AnimationNodeStateMachinePlayback
@@ -60,6 +63,7 @@ var current_state: State = State.MOVE
 
 
 func _ready() -> void:
+	add_to_group("jogador")
 	playback = animation_tree["parameters/playback"]
 	
 
@@ -78,8 +82,13 @@ func _physics_process(_delta: float) -> void:
 	
 	
 #------------------------------------------------------------------
-#                      HITBOX
+#                      HURTBOX
 #-----------------------------------------------------------------
+
+# Frames de invencibilidade: desligar monitorable faz projéteis e hitboxes
+# inimigas atravessarem o jogador durante a rolagem
+func set_invencivel(valor: bool) -> void:
+	hurtbox.set_deferred("monitorable", not valor)
 
 
 
@@ -133,6 +142,7 @@ func start_dash() -> void:
 	# Se estiver em movimento, usa o vetor atual; se estiver parado, usa a última direção olhada
 	dash_direction = vector if vector != Vector2.ZERO else last_direction
 	velocity = dash_direction * roll_speed
+	set_invencivel(true)
 	
 	animation_tree["parameters/Roll/blend_position"] = dash_direction
 	playback.travel("Roll")
@@ -148,6 +158,7 @@ func handle_dash_state(delta: float) -> void:
 	# Quando a animação terminar e a AnimationTree voltar para Idle/Running
 	if roll_timer <= 0.0:
 		current_state = State.MOVE
+		set_invencivel(false)
 		velocity = Vector2.ZERO
 		select_animation()
 
@@ -222,6 +233,8 @@ func balaAtirada():
 	if numero_Balas == 0:
 		can_shoot = false
 		carregar()
+		
+		
 func carregar():
 	reset_bullettween()
 	for i in 6:

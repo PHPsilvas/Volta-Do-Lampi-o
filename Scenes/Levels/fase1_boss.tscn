@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://de85ggb5bvl6s"]
+
+[ext_resource type="Script" uid="uid://dbjvvq8aaqojh" path="res://Scripts/Levels/fase1_boss.gd" id="1_fase"]
+[ext_resource type="PackedScene" uid="uid://d4huuaqip7eei" path="res://Scenes/Levels/test_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" uid="uid://6hdsuwjp7tsi" path="res://Scenes/player_character.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://Scenes/Bosses/Encourado/encourado.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/boss_health_bar.tscn" id="5_bar"]
+
+[node name="Fase1Boss" type="Node2D" unique_id=143559110 node_paths=PackedStringArray("jogador", "boss")]
+y_sort_enabled = true
+script = ExtResource("1_fase")
+jogador = NodePath("PlayerCharacter")
+boss = NodePath("Encourado")
+
+[node name="TestLevel" parent="." unique_id=1403845484 instance=ExtResource("2_level")]
+
+[node name="PlayerCharacter" parent="." unique_id=597216171 instance=ExtResource("3_player")]
+position = Vector2(799, 968)
+scale = Vector2(4, 4)
+SPEED = 500
+
+[node name="RemoteTransform2D" type="RemoteTransform2D" parent="PlayerCharacter" unique_id=1416082169]
+remote_path = NodePath("../../Camera2D")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1314387929]
+position = Vector2(799, 968)
+scale = Vector2(4, 4)
+limit_left = 0
+limit_top = 0
+limit_right = 1728
+limit_bottom = 1536
+
+[node name="Encourado" parent="." unique_id=2109869518 node_paths=PackedStringArray("alvo") instance=ExtResource("4_boss")]
+position = Vector2(860, 550)
+alvo = NodePath("../PlayerCharacter")
+
+[node name="BossHealthBar" parent="." unique_id=980399841 node_paths=PackedStringArray("boss") instance=ExtResource("5_bar")]
+boss = NodePath("../Encourado")
+
+[node name="Mensagens" type="CanvasLayer" parent="." unique_id=1078014025]
+layer = 20
+
+[node name="Texto" type="Label" parent="Mensagens" unique_id=1459667615]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 64
+text = "INIMIGO ABATIDO"
+horizontal_alignment = 1
+vertical_alignment = 1

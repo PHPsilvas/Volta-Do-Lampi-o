@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossAttackPattern" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/boss_attack_pattern.gd" id="1_pat"]
+
+[resource]
+script = ExtResource("1_pat")
+nome = "Rajada do Encourado"
+quantidade_por_rajada = 1
+angulo_leque = 0.0
+rajadas = 3
+intervalo_rajadas = 0.55
+mirar_cada_rajada = true
+velocidade_projetil = 300.0
+peso = 1.2
