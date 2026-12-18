@@ -27,8 +27,8 @@
 [ext_resource type="Texture2D" uid="uid://01dvy3i6i0al" path="res://Assets/Player/SlashEffect/Sword_UpLeft.png" id="23_j5y83"]
 [ext_resource type="Texture2D" uid="uid://bq5xad41de7vw" path="res://Assets/Player/Slash/UpRight/Character_SlashUpRight.png" id="24_ck4qn"]
 [ext_resource type="Texture2D" uid="uid://bwf40tmhuieb3" path="res://Assets/Player/SlashEffect/Sword_UpRight.png" id="25_uchij"]
-[ext_resource type="Texture2D" uid="uid://dis1gecnrisai" path="res://Assets/Projectile/P1_Bullet_Pink.png" id="28_j5y83"]
 [ext_resource type="Script" uid="uid://1v7jh7a7102d" path="res://Scripts/Components/Hurtbox.gd" id="26_hurtb"]
+[ext_resource type="Texture2D" uid="uid://dis1gecnrisai" path="res://Assets/Projectile/P1_Bullet_Pink.png" id="28_j5y83"]
 
 [sub_resource type="Resource" id="Resource_wwwb7"]
 resource_local_to_scene = true
@@ -1637,6 +1637,7 @@ script = ExtResource("1_oyy54")
 bullet_scene = ExtResource("2_e05f7")
 stats = SubResource("Resource_wwwb7")
 hitbox_shape = SubResource("CircleShape2D_j5y83")
+"duração_invencibilidade" = 3
 animation_tree = NodePath("AnimationTree")
 metadata/collision_preset_name = &"__custom__"
 

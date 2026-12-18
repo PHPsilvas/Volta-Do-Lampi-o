@@ -9,7 +9,7 @@ var hit_box: Hitbox
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	var hit_log = HitLog.new()
-	hit_box = Hitbox.new(stats,20,shape,hit_log)
+	hit_box = Hitbox.new(stats,20,shape,hit_log, false)
 	hit_box.has_hit.connect(_has_hit)
 	add_child(hit_box)
 	

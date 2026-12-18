@@ -70,13 +70,13 @@ region = Rect2(0, 0, 48, 48)
 atlas = ExtResource("1_parado")
 region = Rect2(48, 0, 48, 48)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_parado_2"]
-atlas = ExtResource("1_parado")
-region = Rect2(96, 0, 48, 48)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_parado_3"]
 atlas = ExtResource("1_parado")
 region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parado_2"]
+atlas = ExtResource("1_parado")
+region = Rect2(96, 0, 48, 48)
 
 [resource]
 animations = [{
@@ -150,10 +150,10 @@ animations = [{
 "texture": SubResource("AtlasTexture_parado_1")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_parado_2")
+"texture": SubResource("AtlasTexture_parado_3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_parado_3")
+"texture": SubResource("AtlasTexture_parado_2")
 }],
 "loop": 1,
 "name": &"parado",

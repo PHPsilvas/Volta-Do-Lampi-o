@@ -4,15 +4,16 @@ var attacker_stats: Stats
 var hitbox_lifetime: float
 var shape: Shape2D
 var hit_log: HitLog
+var is_aparar: bool
 
 signal has_hit
 
-func _init(_attacker_stats: Stats, _hitbox_lifetime: float, _shape:Shape2D, _hit_log: HitLog) -> void:
+func _init(_attacker_stats: Stats, _hitbox_lifetime: float, _shape:Shape2D, _hit_log: HitLog, _is_aparar: bool) -> void:
 	attacker_stats = _attacker_stats
 	hitbox_lifetime = _hitbox_lifetime
 	shape = _shape
 	hit_log = _hit_log
-	print(40)
+	is_aparar = _is_aparar
 	
 	
 
@@ -36,7 +37,7 @@ func _ready() -> void:
 	
 	set_collision_layer_value(1, false)
 	set_collision_mask_value(1, false)
-	print(60)
+	
 	match attacker_stats.faction:
 		Stats.Factions.PLAYER:
 			CollisionPresetsAPI.set_node_preset(self, CollisionPresets.PlayerHitbox)
@@ -47,7 +48,7 @@ func _ready() -> void:
 
 
 func _on_area_entered(area: Area2D):
-	print(10)
+	
 	has_hit.emit()
 	if not area.has_method("has_hit"):
 		return
@@ -58,4 +59,4 @@ func _on_area_entered(area: Area2D):
 			return
 		else:
 			hit_log.log_hit(hurtbox_owner)
-	area.has_hit(attacker_stats.ataque_atual)
+	area.has_hit(attacker_stats.ataque_atual,is_aparar)

@@ -57,6 +57,7 @@ var parry_timer: float = 0.0
 var playback : AnimationNodeStateMachinePlayback
 @export var animation_tree: AnimationTree
 @onready var timer = $Timer
+@onready var sprite: Node2D = $sprites
 
 
 var current_state: State = State.MOVE
@@ -65,6 +66,7 @@ var current_state: State = State.MOVE
 func _ready() -> void:
 	add_to_group("jogador")
 	playback = animation_tree["parameters/playback"]
+	stats.vida_mudou.connect(animacao_dano)
 	
 
 
@@ -82,12 +84,13 @@ func _physics_process(_delta: float) -> void:
 	
 	
 #------------------------------------------------------------------
-#                      HURTBOX
+					  #HURTBOX
 #-----------------------------------------------------------------
 
 # Frames de invencibilidade: desligar monitorable faz projéteis e hitboxes
 # inimigas atravessarem o jogador durante a rolagem
 func set_invencivel(valor: bool) -> void:
+	print("invencivel")
 	hurtbox.set_deferred("monitorable", not valor)
 
 
@@ -177,7 +180,7 @@ func Parry():
 	#hitbox
 	var hitlog = HitLog.new()
 	for n in 3:
-		hitbox = Hitbox.new(stats,0.5,hitbox_shape, hitlog)
+		hitbox = Hitbox.new(stats,0.5,hitbox_shape, hitlog,true)
 		hitbox.position.x = (n*10)-10
 		hitbox.has_hit.connect(_has_hit)
 		get_child(0).get_child(0).add_child(hitbox)
@@ -206,12 +209,15 @@ func reset_bullettween() -> void:
 	bullet_tween = create_tween()
 
 func _has_hit():
+	print("aparou")
 	reset_tween()
-	var ciclos: int = max(1, int(duração_invencibilidade / (velocidade_piscada * 2.0)))
-	tween.set_loops(ciclos)
-	tween.tween_property(self, "modulate:a", 0.2, velocidade_piscada)
-	tween.tween_property(self, "modulate:a", 1, velocidade_piscada)
+	set_invencivel(true)
 	
+	var ciclos: int = max(1, int(duração_invencibilidade / (velocidade_piscada * 2.0)))
+	for i in ciclos:
+		tween.tween_property(self, "modulate:a", 0.2, velocidade_piscada)
+		tween.tween_property(self, "modulate:a", 1, velocidade_piscada)
+	tween.tween_callback(func(): set_invencivel(false))
 func _shoot():
 	can_shoot = false
 	
@@ -229,7 +235,7 @@ func balaAtirada():
 		carregador.get_child(numero_Balas-1),"modulate", Color.BLACK, 0.5)
 	bullet_tween.tween_callback(func canShoot(): can_shoot = true)
 	numero_Balas -= 1
-	print(numero_Balas)
+	
 	if numero_Balas == 0:
 		can_shoot = false
 		carregar()
@@ -246,7 +252,33 @@ func carregar():
 		numero_Balas=6
 		)
 
+func animacao_dano(_value: int, _max_value: int) -> void:
+	print(10)
+	reset_tween()
+	set_invencivel(true)
 
+	# 1. Impacto instantâneo (flash vermelho + achatamento no sprite)
+	sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
+	sprite.scale = Vector2(1.3, 0.7)
+
+	# 2. Volta a cor e a escala ao mesmo tempo
+	tween.tween_property(sprite, "modulate", Color.WHITE, 0.15)
+	tween.parallel().tween_property(sprite, "scale", Vector2.ONE, 0.25)\
+		.set_trans(Tween.TRANS_ELASTIC)\
+		.set_ease(Tween.EASE_OUT)
+
+	# 3. Piscada de invencibilidade (usando for para não repetir o flash acima)
+	var ciclos: int = max(1, int(duração_invencibilidade / (velocidade_piscada * 2.0)))
+	for i in ciclos:
+		tween.tween_property(sprite, "modulate:a", 0.2, velocidade_piscada)
+		tween.tween_property(sprite, "modulate:a", 1.0, velocidade_piscada)
+
+	# 4. Garante o estado limpo e reativa a hurtbox ao terminar
+	tween.tween_callback(func():
+		sprite.modulate = Color.WHITE
+		sprite.scale = Vector2.ONE
+		set_invencivel(false)
+	)
 	
 	
 	

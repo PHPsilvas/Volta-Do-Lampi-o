@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b754hg18uek1i"]
 
-[ext_resource type="Script" path="res://Scripts/UI/boss_health_bar.gd" id="1_bar"]
+[ext_resource type="Script" uid="uid://cgrdf28n0r5tf" path="res://Scripts/UI/boss_health_bar.gd" id="1_bar"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fundo"]
 bg_color = Color(0.08, 0.05, 0.04, 0.85)
@@ -13,11 +13,11 @@ border_color = Color(0.45, 0.33, 0.18, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vida"]
 bg_color = Color(0.62, 0.08, 0.06, 1)
 
-[node name="BossHealthBar" type="CanvasLayer"]
+[node name="BossHealthBar" type="CanvasLayer" unique_id=2053069131]
 layer = 10
 script = ExtResource("1_bar")
 
-[node name="Painel" type="Control" parent="."]
+[node name="Painel" type="Control" parent="." unique_id=1870947267]
 layout_mode = 3
 anchors_preset = 7
 anchor_left = 0.5
@@ -32,7 +32,7 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="Nome" type="Label" parent="Painel"]
+[node name="Nome" type="Label" parent="Painel" unique_id=423595718]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -44,7 +44,7 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
 text = "O ENCOURADO"
 
-[node name="Barra" type="ProgressBar" parent="Painel"]
+[node name="Barra" type="ProgressBar" parent="Painel" unique_id=1611957115]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
