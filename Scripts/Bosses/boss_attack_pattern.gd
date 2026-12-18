@@ -1,9 +1,9 @@
 class_name BossAttackPattern
-extends Resource
+extends BossAtaque
 ## Descreve um ataque de projéteis do boss. Crie arquivos .tres com este
 ## recurso para montar novos ataques sem mexer no código.
+## (nome e peso vêm de BossAtaque)
 
-@export var nome: String = "Tiro"
 ## Projéteis disparados de uma vez em cada rajada.
 @export_range(1, 15) var quantidade_por_rajada: int = 1
 ## Abertura total do leque, em graus (0 = todos na mesma direção).
@@ -16,5 +16,3 @@ extends Resource
 @export var mirar_cada_rajada: bool = true
 ## Velocidade dos projéteis deste ataque.
 @export var velocidade_projetil: float = 260.0
-## Chance relativa de este ataque ser escolhido.
-@export var peso: float = 1.0

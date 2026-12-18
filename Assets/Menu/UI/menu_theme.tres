@@ -1,0 +1,35 @@
+[gd_resource type="Theme" format=3 uid="uid://c1qtmt862gxm3"]
+
+[ext_resource type="Texture2D" uid="uid://bph1b367r1mx3" path="res://Assets/Menu/UI/button_focus.png" id="1_pqnbo"]
+[ext_resource type="Texture2D" uid="uid://8mwxjddruu8m" path="res://Assets/Menu/UI/button_hover.png" id="2_x7upo"]
+[ext_resource type="Texture2D" uid="uid://ditdh3kpbo87l" path="res://Assets/Menu/UI/button_normal.png" id="3_vovba"]
+[ext_resource type="Texture2D" uid="uid://c5f7mlvw3ylm6" path="res://Assets/Menu/UI/button_pressed.png" id="4_xvw0n"]
+[ext_resource type="Texture2D" uid="uid://dn2t466dp8itw" path="res://Assets/Menu/UI/panel_background.png" id="5_vovba"]
+[ext_resource type="FontFile" uid="uid://ga8lwh7mrkus" path="res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.ttf" id="5_x7upo"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4lb4o"]
+texture = ExtResource("1_pqnbo")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_kfv3k"]
+texture = ExtResource("2_x7upo")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pn0h7"]
+texture = ExtResource("3_vovba")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_crb4e"]
+texture = ExtResource("4_xvw0n")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ab7fb"]
+texture = ExtResource("5_vovba")
+texture_margin_left = 64.0
+texture_margin_top = 64.0
+texture_margin_right = 64.0
+texture_margin_bottom = 64.0
+
+[resource]
+default_font = ExtResource("5_x7upo")
+Button/styles/focus = SubResource("StyleBoxTexture_4lb4o")
+Button/styles/hover = SubResource("StyleBoxTexture_kfv3k")
+Button/styles/normal = SubResource("StyleBoxTexture_pn0h7")
+Button/styles/pressed = SubResource("StyleBoxTexture_crb4e")
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_ab7fb")

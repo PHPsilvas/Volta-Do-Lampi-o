@@ -1,0 +1,310 @@
+[gd_scene format=3 uid="uid://ddugmpsshujc3"]
+
+[ext_resource type="Theme" uid="uid://c1qtmt862gxm3" path="res://Assets/Menu/UI/menu_theme.tres" id="1_ab7fb"]
+[ext_resource type="Script" uid="uid://b62lmmkrvc210" path="res://Scripts/Menu/main_menu.gd" id="1_bkwd7"]
+[ext_resource type="Texture2D" uid="uid://8nto06uwly76" path="res://Assets/Menu/Backgrounds/sertao_background.png" id="2_tself"]
+[ext_resource type="Texture2D" uid="uid://dukctcb0yehl0" path="res://Assets/Menu/Characters/lampiao.png" id="3_7jtkx"]
+[ext_resource type="Texture2D" uid="uid://ckelond5wkclp" path="res://Assets/Menu/UI/game_title.png" id="4_vmek6"]
+[ext_resource type="AudioStream" uid="uid://ctxo8x1bl35wm" path="res://Assets/Menu/Audio/menu_music.ogg" id="6_1di0l"]
+[ext_resource type="AudioStream" uid="uid://dphy5v5fw651q" path="res://Assets/Menu/Audio/hover.wav" id="7_w1xia"]
+[ext_resource type="AudioStream" uid="uid://mgfi0b8cmpsy" path="res://Assets/Menu/Audio/click.wav" id="8_nbh3q"]
+[ext_resource type="AudioStream" uid="uid://dq5pu7fx2j27o" path="res://Assets/Menu/Audio/back.wav" id="9_4qbh4"]
+
+[sub_resource type="Gradient" id="Gradient_jqrnd"]
+offsets = PackedFloat32Array(0, 0.171875, 0.8125, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_w1xia"]
+gradient = SubResource("Gradient_jqrnd")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_17gaq"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(40, 320, 1)
+direction = Vector3(1, -0.1, 0)
+spread = 8.0
+initial_velocity_min = 90.0
+initial_velocity_max = 130.0
+gravity = Vector3(0, 0, 0)
+scale_min = 2.0
+scale_max = 4.0
+color = Color(0.9098039, 0.7372549, 0.47843137, 0.5019608)
+color_ramp = SubResource("GradientTexture1D_w1xia")
+
+[node name="MainMenu" type="Control" unique_id=114953659]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_ab7fb")
+script = ExtResource("1_bkwd7")
+
+[node name="Background" type="TextureRect" parent="." unique_id=777642603]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_tself")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundTint" type="ColorRect" parent="." unique_id=2064274439]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.47843137, 0.29411766, 0.11764706, 0.2)
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=1921449027]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.14901961)
+
+[node name="DustParticles" type="GPUParticles2D" parent="." unique_id=2012257382]
+position = Vector2(-40, 320)
+amount = 45
+lifetime = 12.0
+preprocess = 12.0
+randomness = 0.3
+visibility_rect = Rect2(-100, -400, 1500, 800)
+process_material = SubResource("ParticleProcessMaterial_17gaq")
+
+[node name="LampiaoArt" type="TextureRect" parent="." unique_id=1491985774]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.02
+anchor_right = 0.48
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 99.04
+offset_right = 2.0
+offset_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_7jtkx")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuContainer" type="CenterContainer" parent="." unique_id=597627950]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = -1.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuContainer" unique_id=1137048812]
+custom_minimum_size = Vector2(360, 0)
+propagate_maximum_size = false
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Title" type="TextureRect" parent="MenuContainer/VBoxContainer" unique_id=1406093572]
+texture_filter = 1
+custom_minimum_size = Vector2(460, 185)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_vmek6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subtitle" type="Label" parent="MenuContainer/VBoxContainer" unique_id=877898709]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88235295, 0.6901961, 1)
+theme_override_colors/font_outline_color = Color(0.19607843, 0.09803922, 0.05882353, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+text = "Uma jornada pelo sertão"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="MenuContainer/VBoxContainer" unique_id=374104565]
+custom_minimum_size = Vector2(340, 58)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.9607843, 0.9019608, 1)
+theme_override_colors/font_pressed_color = Color(0.8509804, 0.6431373, 0.25490198, 1)
+theme_override_colors/font_hover_color = Color(0.9607843, 0.8156863, 0.5411765, 1)
+theme_override_font_sizes/font_size = 28
+text = "JOGAR"
+
+[node name="ControlsButton" type="Button" parent="MenuContainer/VBoxContainer" unique_id=1043976506]
+custom_minimum_size = Vector2(340, 58)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.9607843, 0.9019608, 1)
+theme_override_colors/font_pressed_color = Color(0.8509804, 0.6431373, 0.25490198, 1)
+theme_override_colors/font_hover_color = Color(0.9607843, 0.8156863, 0.5411765, 1)
+theme_override_font_sizes/font_size = 28
+text = "CONTROLES"
+
+[node name="CreditsButton" type="Button" parent="MenuContainer/VBoxContainer" unique_id=1869934198]
+custom_minimum_size = Vector2(340, 58)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.9607843, 0.9019608, 1)
+theme_override_colors/font_pressed_color = Color(0.8509804, 0.6431373, 0.25490198, 1)
+theme_override_colors/font_hover_color = Color(0.9607843, 0.8156863, 0.5411765, 1)
+theme_override_font_sizes/font_size = 28
+text = "CRÉDITOS"
+
+[node name="ExitButton" type="Button" parent="MenuContainer/VBoxContainer" unique_id=528819445]
+custom_minimum_size = Vector2(340, 58)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.9607843, 0.9019608, 1)
+theme_override_colors/font_pressed_color = Color(0.8509804, 0.6431373, 0.25490198, 1)
+theme_override_colors/font_hover_color = Color(0.9607843, 0.8156863, 0.5411765, 1)
+theme_override_font_sizes/font_size = 28
+text = "SAIR"
+
+[node name="ControlsPanel" type="PanelContainer" parent="." unique_id=159421701]
+visible = false
+custom_minimum_size = Vector2(500, 350)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -175.0
+offset_right = 250.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="ControlsPanel" unique_id=1682840124]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ControlsPanel/MarginContainer" unique_id=1279895595]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ControlsTitle" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=876045946]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9607843, 0.8156863, 0.5411765, 1)
+theme_override_font_sizes/font_size = 36
+text = "CONTROLES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ControlsText" type="Label" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=336468537]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91764706, 0.85882354, 0.76862746, 1)
+theme_override_font_sizes/font_size = 24
+text = "W A S D — Movimentação
+
+R — Esquiva
+
+ESPAÇO — Parry"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BackButton" type="Button" parent="ControlsPanel/MarginContainer/VBoxContainer" unique_id=1807129922]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 26
+text = "VOLTAR"
+
+[node name="CreditsPanel" type="PanelContainer" parent="." unique_id=1839807265]
+visible = false
+custom_minimum_size = Vector2(500, 350)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -175.0
+offset_right = 250.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CreditsPanel" unique_id=143783315]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CreditsPanel/MarginContainer" unique_id=1670975385]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CreditsTitle" type="Label" parent="CreditsPanel/MarginContainer/VBoxContainer" unique_id=921459691]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9607843, 0.8156863, 0.5411765, 1)
+theme_override_font_sizes/font_size = 36
+text = "CRÉDITOS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CreditsText" type="Label" parent="CreditsPanel/MarginContainer/VBoxContainer" unique_id=628235714]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91764706, 0.85882354, 0.76862746, 1)
+theme_override_font_sizes/font_size = 22
+text = "Equipe de Desenvolvimento
+
+Antônio Pedro Vieira Lima
+Fael Faray de Paiva
+João Guilherme Raposo Lobato
+Marcelo Albuquerque Heluy
+Matheus Lopes Raposo Lima
+Paulo Henrique Pinheiro da Silva
+
+Universidade Federal do Maranhão
+Ciência da Computação
+Jogos Digitais 2026.2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BackButton" type="Button" parent="CreditsPanel/MarginContainer/VBoxContainer" unique_id=1873167338]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 26
+text = "VOLTAR"
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=775313423]
+stream = ExtResource("6_1di0l")
+volume_db = -18.0
+autoplay = true
+
+[node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=1867898215]
+stream = ExtResource("7_w1xia")
+volume_db = -16.0
+
+[node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=1136294771]
+stream = ExtResource("8_nbh3q")
+volume_db = -10.0
+
+[node name="BackSound" type="AudioStreamPlayer" parent="." unique_id=683413779]
+stream = ExtResource("9_4qbh4")
+volume_db = -12.0
