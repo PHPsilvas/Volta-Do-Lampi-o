@@ -48,6 +48,9 @@ enum Estado { INATIVO, RONDAR, PREPARAR, GALOPE, DERRAPAR, TROPECAR, LEVANTAR, S
 @export var centro_corpo: Vector2 = Vector2(0, -80)
 ## Ricochetes no muro na fase 2.
 @export var ricochetes_fase_2: int = 1
+## Distância (dos cascos) em que ela atropela fardos/bancos e derruba colunas.
+## Ela não colide com o cenário (só com o muro), então passa por cima de tudo.
+@export var raio_atropelar: float = 90.0
 
 @export_group("Fraqueza (aparo)")
 @export var tempo_caida: float = 3.0
@@ -215,8 +218,7 @@ func _depois_de_mover(delta: float) -> void:
 			_soltar_chamas(delta, duracao_chamas_galope, fase >= 2)
 		Estado.SOPRO:
 			_soltar_chamas(delta, duracao_chamas_volta, true)
-			for i in get_slide_collision_count():
-				_atropelar(get_slide_collision(i).get_collider())
+			_atropelar_perto()
 		Estado.RONDAR:
 			if get_slide_collision_count() > 0:
 				_sentido_rondar *= -1.0
@@ -359,6 +361,7 @@ func _processar_preparar(delta: float) -> void:
 ## O que o galope faz com o cenário: atropela fardos e bancos (acende e tira
 ## do caminho), derruba colunas e para (ou ricocheteia) no muro.
 func _galope_e_cenario() -> void:
+	_atropelar_perto()
 	for i in get_slide_collision_count():
 		var col := get_slide_collision(i)
 		var obj := col.get_collider()
@@ -378,6 +381,14 @@ func _galope_e_cenario() -> void:
 				pediu_tremor.emit(14.0)
 				_mudar_estado(Estado.DERRAPAR)
 			return
+
+
+## Atropela/derruba tudo que estiver perto dos cascos (não depende de colisão).
+func _atropelar_perto() -> void:
+	for grupo in [Derrubavel.GRUPO, Queimavel.GRUPO]:
+		for obj in get_tree().get_nodes_in_group(grupo):
+			if obj.global_position.distance_to(global_position) < raio_atropelar:
+				_atropelar(obj)
 
 
 ## Devolve true se o objeto era do cenário e foi atropelado (não é parede).

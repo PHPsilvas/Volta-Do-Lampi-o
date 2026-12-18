@@ -77,7 +77,13 @@ func incendiar() -> void:
 
 
 ## A Mula passou por cima: acende e deixa de ser obstáculo na hora.
+var _atropelado: bool = false
+
+
 func atropelar() -> void:
+	if _atropelado:
+		return
+	_atropelado = true
 	_tirar_colisao()
 	incendiar()
 	var t := create_tween()
