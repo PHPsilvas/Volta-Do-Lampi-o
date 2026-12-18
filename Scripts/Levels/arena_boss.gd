@@ -1,10 +1,13 @@
 class_name ArenaBoss
 extends Node2D
 ## Script genérico de arena de boss (usado pelas fases 1 e 2).
-## Mostra o cartão de abertura da fase (título + lenda, até o jogador
-## apertar uma tecla), reinicia a luta
-## quando o jogador morre, mostra uma mensagem quando o boss é derrotado,
-## passa para a próxima fase e treme a câmera quando o boss pede.
+##  - Cartão de abertura (título, lugar, boss e lenda) até o jogador apertar
+##    uma tecla; ao reiniciar depois de morrer, ele não aparece de novo.
+##  - Reinicia a luta quando o jogador morre; pausa com ESC; música da luta.
+##  - Quando o boss morre: "INIMIGO ABATIDO". Se o boss deixa a peixeira
+##    (Fase 1), ela cai no chão e a fase só termina depois que o Lampião a
+##    pega (com um cartão explicando a arma). Depois passa para proxima_cena.
+##  - Treme a câmera quando o boss pede.
 
 signal fase_concluida
 
@@ -13,14 +16,23 @@ signal fase_concluida
 ## Câmera a tremer. Opcional.
 @export var camera: Camera2D
 @export var tempo_para_reiniciar: float = 2.0
+## Se o Lampião já começa a fase com a peixeira (golpe + aparo).
+@export var jogador_comeca_com_peixeira: bool = true
 
 @export_group("Abertura")
 ## Ex.: "FASE 1". Se vazio, a fase começa sem cartão de abertura.
 @export var titulo: String = ""
 ## Nome do lugar, ex.: "A Encruzilhada".
 @export var lugar: String = ""
-## Um trecho curto da lenda do boss, mostrado na abertura.
+## Um trecho curto da história, mostrado na abertura.
 @export_multiline var lenda: String = ""
+
+@export_group("Peixeira")
+## O boss deixa a peixeira cair ao morrer e o Lampião precisa pegá-la.
+@export var boss_deixa_peixeira: bool = false
+@export var titulo_peixeira: String = "PEIXEIRA DO ENCOURADO"
+@export_multiline var texto_peixeira: String = ""
+@export_multiline var controles_peixeira: String = ""
 
 @export_group("Próxima fase")
 ## Cena carregada depois que o boss é derrotado.
@@ -30,6 +42,11 @@ signal fase_concluida
 
 const FONTE := preload("res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.ttf")
 const MENU_PRINCIPAL := "res://Scenes/Menu/main_menu.tscn"
+const COR_TITULO := Color(0.85, 0.65, 0.35)
+const COR_GRANDE := Color(0.96, 0.86, 0.62)
+const COR_BOSS := Color(0.78, 0.16, 0.1)
+const COR_TEXTO := Color(0.82, 0.78, 0.7)
+const COR_DICA := Color(0.7, 0.64, 0.56, 0.9)
 
 ## Guarda a última fase que já mostrou a abertura, para não repetir o
 ## cartão inteiro quando a fase reinicia depois de o jogador morrer.
@@ -40,6 +57,7 @@ static var _abertura_vista: String = ""
 static func resetar_aberturas() -> void:
 	_abertura_vista = ""
 
+
 @onready var mensagem: Label = $Mensagens/Texto
 @onready var boss_fight_sound: AudioStreamPlayer = get_node_or_null("BossFightSound")
 
@@ -47,13 +65,16 @@ var _terminou: bool = false
 var _tween_tremor: Tween
 var _cortina: ColorRect
 var _cartao: VBoxContainer
-var _pular_abertura: bool = false
+var _cartao_aceita_tecla: bool = false
+var _tecla_no_cartao: bool = false
 var _pausa: MenuPausa
+var _peixeira_pega: bool = false
 
 
 func _ready() -> void:
 	mensagem.visible = false
 	if jogador:
+		jogador.tem_peixeira = jogador_comeca_com_peixeira
 		jogador.stats.vida_zerada.connect(_on_jogador_morreu)
 	if boss:
 		boss.luta_iniciada.connect(_on_luta_iniciada)
@@ -109,19 +130,10 @@ func _abrir_fase() -> void:
 	var primeira_vez := titulo != "" and _abertura_vista != scene_file_path
 	if primeira_vez:
 		_abertura_vista = scene_file_path
-		_cartao.visible = true
-		_cartao.modulate.a = 0.0
-		var entrar := create_tween()
-		entrar.tween_interval(0.3)
-		entrar.tween_property(_cartao, "modulate:a", 1.0, 0.8)
-		await entrar.finished
-		# O cartão fica na tela até o jogador apertar alguma tecla.
-		while not _pular_abertura:
-			await get_tree().process_frame
-		var sair := create_tween()
-		sair.tween_property(_cartao, "modulate:a", 0.0, 0.4)
-		await sair.finished
-	_cartao.visible = false
+		var linhas := [[titulo, 30, COR_TITULO], [lugar, 72, COR_GRANDE]]
+		if boss:
+			linhas.append([boss.nome_boss.to_upper(), 36, COR_BOSS])
+		await _mostrar_cartao(linhas, lenda, "pressione qualquer tecla para começar")
 	var clarear := create_tween()
 	clarear.tween_property(_cortina, "color:a", 0.0, 0.7 if primeira_vez else 0.4)
 	await clarear.finished
@@ -130,11 +142,47 @@ func _abrir_fase() -> void:
 	_pausa.habilitado = true
 
 
+## Mostra um cartão sobre a cortina e espera uma tecla.
+## linhas: lista de [texto, tamanho, cor] mostradas em cima do texto corrido.
+func _mostrar_cartao(linhas: Array, texto: String, dica: String) -> void:
+	for filho in _cartao.get_children():
+		filho.queue_free()
+	for l in linhas:
+		_rotulo(l[0], l[1], l[2])
+	var espaco := Control.new()
+	espaco.custom_minimum_size = Vector2(0, 18)
+	_cartao.add_child(espaco)
+	if texto != "":
+		var corpo := _rotulo(texto, 26, COR_TEXTO)
+		corpo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		corpo.custom_minimum_size = Vector2(960, 0)
+		corpo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_rotulo(dica, 20, COR_DICA)
+
+	_cartao.visible = true
+	_cartao.modulate.a = 0.0
+	_tecla_no_cartao = false
+	_cartao_aceita_tecla = false
+	var entrar := create_tween()
+	entrar.tween_interval(0.3)
+	entrar.tween_property(_cartao, "modulate:a", 1.0, 0.8)
+	await entrar.finished
+	_cartao_aceita_tecla = true
+	while not _tecla_no_cartao:
+		await get_tree().process_frame
+	_cartao_aceita_tecla = false
+	var sair := create_tween()
+	sair.tween_property(_cartao, "modulate:a", 0.0, 0.4)
+	await sair.finished
+	_cartao.visible = false
+
+
 func _input(event: InputEvent) -> void:
-	if _cartao and _cartao.visible and _cartao.modulate.a > 0.5:
-		if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
-			if event.is_pressed():
-				_pular_abertura = true
+	if not _cartao_aceita_tecla or not event.is_pressed():
+		return
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+		_tecla_no_cartao = true
+		get_viewport().set_input_as_handled()
 
 
 func _ir_para_proxima_fase() -> void:
@@ -142,11 +190,15 @@ func _ir_para_proxima_fase() -> void:
 		return
 	_pausa.habilitado = false
 	await get_tree().create_timer(tempo_ate_proxima).timeout
+	await _escurecer(1.0)
+	get_tree().change_scene_to_file(proxima_cena)
+
+
+func _escurecer(duracao: float) -> void:
 	_cortina.visible = true
 	var escurecer := create_tween()
-	escurecer.tween_property(_cortina, "color:a", 1.0, 1.0)
+	escurecer.tween_property(_cortina, "color:a", 1.0, duracao)
 	await escurecer.finished
-	get_tree().change_scene_to_file(proxima_cena)
 
 
 func _congelar(congelar: bool) -> void:
@@ -154,7 +206,7 @@ func _congelar(congelar: bool) -> void:
 		jogador.set_physics_process(not congelar)
 		if congelar:
 			jogador.velocity = Vector2.ZERO
-	if boss:
+	if boss and is_instance_valid(boss):
 		boss.set_physics_process(not congelar)
 
 
@@ -175,19 +227,6 @@ func _criar_cortina() -> void:
 	_cartao.add_theme_constant_override("separation", 14)
 	_cartao.visible = false
 	camada.add_child(_cartao)
-
-	_rotulo(titulo, 30, Color(0.85, 0.65, 0.35))
-	_rotulo(lugar, 72, Color(0.96, 0.86, 0.62))
-	if boss:
-		_rotulo(boss.nome_boss.to_upper(), 36, Color(0.78, 0.16, 0.1))
-	var espaco := Control.new()
-	espaco.custom_minimum_size = Vector2(0, 18)
-	_cartao.add_child(espaco)
-	var texto := _rotulo(lenda, 26, Color(0.82, 0.78, 0.7))
-	texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texto.custom_minimum_size = Vector2(900, 0)
-	texto.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_rotulo("pressione qualquer tecla para começar", 20, Color(0.7, 0.64, 0.56, 0.9))
 
 
 func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
@@ -227,7 +266,48 @@ func _on_boss_derrotado() -> void:
 	_mostrar("INIMIGO ABATIDO", Color(0.95, 0.8, 0.4))
 	_parar_musica(2.5)
 	fase_concluida.emit()
-	_ir_para_proxima_fase()
+	if boss_deixa_peixeira:
+		_largar_peixeira()
+	else:
+		_ir_para_proxima_fase()
+
+
+#------------------------------------------------------------------
+#                      PEIXEIRA DO ENCOURADO
+#------------------------------------------------------------------
+
+func _largar_peixeira() -> void:
+	var pos: Vector2 = boss.global_position
+	if boss.has_method("posicao_da_peixeira"):
+		pos = boss.posicao_da_peixeira()
+	var item := PeixeiraItem.new()
+	item.global_position = pos
+	item.pega.connect(func(): _peixeira_pega = true)
+	add_child(item)
+	await get_tree().create_timer(1.6).timeout
+	if not _peixeira_pega:
+		_mostrar("PEGUE A PEIXEIRA", Color(0.95, 0.55, 0.4))
+	while not _peixeira_pega:
+		await get_tree().process_frame
+	_pausa.habilitado = false
+	jogador.tem_peixeira = true
+	_congelar(true)
+	tremer_camera(6.0)
+	await get_tree().create_timer(0.7).timeout
+	create_tween().tween_property(mensagem, "modulate:a", 0.0, 0.3)
+	# Escurece só até a metade: o cartão aparece por cima do mapa
+	_cortina.visible = true
+	_cortina.color.a = 0.0
+	var t := create_tween()
+	t.tween_property(_cortina, "color:a", 0.85, 0.6)
+	await t.finished
+	var corpo := texto_peixeira
+	if controles_peixeira != "":
+		corpo += "\n\n" + controles_peixeira
+	await _mostrar_cartao([[titulo_peixeira, 56, COR_GRANDE]], corpo, "pressione qualquer tecla para seguir")
+	await _escurecer(0.6)
+	if proxima_cena != "":
+		get_tree().change_scene_to_file(proxima_cena)
 
 
 func _mostrar(texto: String, cor: Color) -> void:

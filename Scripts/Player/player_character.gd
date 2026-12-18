@@ -12,6 +12,9 @@ var can_shoot := true
 
 @export var stats: Stats
 @export var hitbox_shape: Shape2D
+## Sem a peixeira o Lampião só atira (Fase 1). Ele toma a peixeira do
+## Encourado e a partir daí ESPAÇO golpeia e apara.
+@export var tem_peixeira: bool = true
 var tween:Tween
 
 #carregador
@@ -146,7 +149,7 @@ func get_player_input() -> void:
 	if vector != Vector2.ZERO:
 		last_direction = vector
 		weapon_pivot.rotation = last_direction.angle()
-	if Input.is_action_just_pressed("Parry") and timer.is_stopped():
+	if Input.is_action_just_pressed("Parry") and timer.is_stopped() and tem_peixeira:
 		Parry()
 		return
 	if Input.is_action_just_pressed("roll"):

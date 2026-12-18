@@ -28,7 +28,7 @@ boss = NodePath("Boitata")
 camera = NodePath("Camera2D")
 titulo = "FASE 2"
 lugar = "O Brejo Queimado"
-lenda = "Botaram fogo no campo e fugiram. Mas a mata tem dono: o Boitatá, o fogo que corre, castiga quem queima o mato. Sobre o brejo, o fogo-fátuo já avisa que ele acordou."
+lenda = "Seguindo o cheiro de fumaça, Lampião chega ao brejo. No meio do caos, gente ruim botou fogo no campo — e o Boitatá, guardião da mata, despertou furioso. Bala nenhuma fura o couro de fogo dele: só a peixeira, aparando a investida no tempo certo, abre caminho."
 proxima_cena = "res://Scenes/Levels/tela_final.tscn"
 
 [node name="Mapa" parent="." instance=ExtResource("2_level")]

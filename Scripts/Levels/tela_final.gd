@@ -4,7 +4,7 @@ extends Control
 const MENU := "res://Scenes/Menu/main_menu.tscn"
 const FONTE := preload("res://Assets/Menu/Fonts/PixelifySans-VariableFont_wght.ttf")
 
-@export_multiline var texto: String = "O Encourado voltou para a cova\ne o Boitatá sumiu de novo no brejo.\n\nO sertão descansa... por enquanto."
+@export_multiline var texto: String = "O Encourado voltou pra cova e o Boitatá se recolheu ao brejo.\n\nMas quem mexeu com as almas dos finados ainda anda solto, e o sertão segue cheio de lendas acordadas.\n\nLampião ainda não encontrou o seu descanso."
 
 var _pode_sair: bool = false
 
@@ -21,7 +21,7 @@ func _ready() -> void:
 	caixa.add_theme_constant_override("separation", 22)
 	add_child(caixa)
 
-	_rotulo(caixa, "FIM", 96, Color(0.96, 0.8, 0.45))
+	_rotulo(caixa, "FIM... POR ENQUANTO", 80, Color(0.96, 0.8, 0.45))
 	var corpo := _rotulo(caixa, texto, 28, Color(0.85, 0.8, 0.72))
 	corpo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	corpo.custom_minimum_size = Vector2(900, 0)

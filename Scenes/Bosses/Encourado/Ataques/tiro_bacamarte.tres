@@ -8,5 +8,5 @@ nome = "Tiro de Bacamarte"
 quantidade_por_rajada = 1
 angulo_leque = 0.0
 rajadas = 1
-velocidade_projetil = 280.0
+velocidade_projetil = 400.0
 peso = 1.5

@@ -305,3 +305,33 @@ Base: `fases-fael` + `main` + `soundtrack`. Testado no Godot 4.8 (jogo completo 
 | Trilha sonora | `Boss_fight.flac` convertido para `.ogg` (o Godot não lê FLAC; 20 MB → 1,9 MB) e toca em loop durante a luta. Tiro, recarga e mugido do Boitatá ligados. A branch `soundtrack` tinha marcadores de conflito (`<<<<<<<`) dentro de `player_character.tscn`; removidos. |
 | Novo | Menu de pausa (`Scripts/UI/menu_pausa.gd`): Esc → Continuar / Reiniciar fase / Voltar ao menu. |
 | Limpeza | Removidos `node.tscn`, `Enemy.tscn`, `Scripts/EnemyTest/` e `test_level.tscn` (não eram usados). `Tilemap1.tscn` foi mantido, mas não é usado: a Fase 1 usa `Mapas/mapa_fase1.tscn`. |
+
+---
+
+## Parte 4 — Branch `v2`: história e a peixeira do Encourado
+
+Base: `fael-v1`.
+
+### História
+Muitos anos depois de morto, Lampião descansava em paz debaixo de uma cruz de beira de estrada. Alguém mexeu com as almas dos finados (cruzes arrancadas, velas apagadas, rezas ao contrário) e os mortos acordaram enfurecidos: Lampião e, com ele, o Encourado, o Boitatá e outras lendas. Agora Lampião vai atrás de cada assombração para **caçar o seu descanso**.
+
+### Fluxo
+```text
+Menu ─ JOGAR ─► introducao.tscn (5 quadros + título; ESC pula)
+   └─► Fase 1 (Encourado) — Lampião só tem o revólver
+          └─ Encourado morre ─► a peixeira dele cai ─► Lampião pega ─► cartão da peixeira
+   └─► Fase 2 (Boitatá) — Lampião começa com a peixeira (golpe + aparo)
+   └─► tela_final.tscn ("FIM... POR ENQUANTO") ─► Menu
+```
+
+### Mudanças
+| Onde | O quê |
+|---|---|
+| `Scenes/Levels/introducao.tscn` + `Scripts/Levels/introducao.gd` | Introdução com texto sendo escrito, cruz com chapéu de couro e vela que apaga/fica vermelha. |
+| `player_character.gd` | `tem_peixeira`: sem ela, ESPAÇO não faz nada. |
+| `arena_boss.gd` | `jogador_comeca_com_peixeira`, `boss_deixa_peixeira` e textos do cartão da peixeira; cartões genéricos (`_mostrar_cartao`). |
+| `Scripts/Levels/peixeira_item.gd` | Item da peixeira no chão (cai, brilha, é pego ao encostar). |
+| `encourado.gd` | Fase 2 (≤ 50% de vida): saca a peixeira e mistura tiros com **avanços com faca** (linha vermelha de aviso, trava a direção, 1 ou 2 avanços, golpe 1,6× o tiro). Deixa a peixeira cair ao morrer. |
+| `encourado.tscn` e `Ataques/*.tres` | Mais rápido e agressivo: velocidade 185, cooldown 1,2 s, aviso 0,55 s, janela vulnerável 0,9 s, até 8 balas; tiros a 400, leque de 7 balas a 330, rajada de 4 tiros a 420. |
+| `tools/gerar_peixeira.py` | Gera `Assets/Itens/peixeira.png`. |
+| Textos | Aberturas das fases, Controles e tela final contam a nova história. |

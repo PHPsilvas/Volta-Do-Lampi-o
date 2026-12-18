@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_pat")
-quantidade_por_rajada = 5
+quantidade_por_rajada = 7
 angulo_leque = 70.0
-velocidade_projetil = 220.0
+velocidade_projetil = 330.0
 nome = "Leque de Chumbo"

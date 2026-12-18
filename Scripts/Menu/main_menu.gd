@@ -5,7 +5,7 @@ extends Control
 # CONFIGURAÇÕES GERAIS
 # ==========================================
 
-const GAME_SCENE = "res://Scenes/Levels/fase1_boss.tscn"
+const GAME_SCENE = "res://Scenes/Levels/introducao.tscn"
 
 # Animações dos botões
 const NORMAL_SCALE = Vector2(1.0, 1.0)

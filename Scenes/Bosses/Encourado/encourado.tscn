@@ -25,6 +25,13 @@ stats = ExtResource("2_stats")
 cena_projetil = ExtResource("3_bala")
 padroes_ataque = Array[ExtResource("4_lbq32")]([ExtResource("4_tiro"), ExtResource("5_leque")])
 padroes_fase_2 = Array[ExtResource("4_lbq32")]([ExtResource("6_rajada")])
+velocidade_movimento = 185.0
+aceleracao = 900.0
+distancia_preferida = 340.0
+cooldown_ataque = 1.2
+tempo_telegrafo = 0.55
+tempo_vulneravel = 0.9
+max_projeteis_ativos = 8
 
 [node name="Visual" type="Node2D" parent="." unique_id=1926772000]
 

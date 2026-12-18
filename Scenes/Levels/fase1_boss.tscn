@@ -26,9 +26,13 @@ script = ExtResource("1_fase")
 jogador = NodePath("PlayerCharacter")
 boss = NodePath("Encourado")
 camera = NodePath("Camera2D")
+jogador_comeca_com_peixeira = false
 titulo = "FASE 1"
 lugar = "A Encruzilhada"
-lenda = "No sertão, quem morre de morte matada ganha uma cruz na beira da estrada. Dizem que, nas noites sem lua, uma alma encourada volta à encruzilhada para cobrar quem passa por ali."
+lenda = "Na encruzilhada, onde as cruzes marcam quem morreu de morte matada, o primeiro a se erguer foi o Encourado: cangaceiro rival, enterrado de gibão e chapéu de couro, com o bacamarte numa mão e uma peixeira na outra. Ele acordou com raiva — e com contas antigas pra acertar com Lampião."
+boss_deixa_peixeira = true
+texto_peixeira = "Forjada do lado de lá, ela corta o que bala não corta. Agora é de Lampião."
+controles_peixeira = "ESPAÇO — golpe de peixeira.  Aperte bem no instante em que o ataque vai te acertar para APARAR."
 proxima_cena = "res://Scenes/Levels/fase2_boss.tscn"
 
 [node name="Mapa" parent="." instance=ExtResource("2_level")]
