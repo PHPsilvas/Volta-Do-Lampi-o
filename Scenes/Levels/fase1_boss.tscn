@@ -13,6 +13,7 @@ script = ExtResource("1_fase")
 jogador = NodePath("PlayerCharacter")
 boss = NodePath("Encourado")
 camera = NodePath("Camera2D")
+proxima_cena = "res://Scenes/Levels/fase2_boss.tscn"
 
 [node name="Tilemap1" parent="." unique_id=2025738194 instance=ExtResource("2_tucxg")]
 y_sort_enabled = true
